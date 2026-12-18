@@ -1,238 +1,187 @@
 import { useEffect, useRef, useState } from 'react';
 
+const FACE_IMG = '/images/dino_face.jpg';
+
 export default function DinoLoader({ onComplete }) {
-  const canvasRef = useRef(null);
-  const [score, setScore] = useState(0);
-  const [exiting, setExiting] = useState(false);
+  const [score, setScore] = useState('000');
+  const [leaving, setLeaving] = useState(false);
+  const [done, setDone] = useState(false);
+  const [jumping, setJumping] = useState(false);
+
+  const arenaRef = useRef(null);
+  const dinoRef = useRef(null);
+  const groundRef = useRef(null);
+  const cactus1Ref = useRef(null);
+  const cactus2Ref = useRef(null);
+  const cloud1Ref = useRef(null);
+  const cloud2Ref = useRef(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDone(true);
+      onComplete?.();
+      return;
+    }
 
-    const W = 720;
-    const H = 260;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    document.body.classList.add('is-loading');
 
-    // Strip black background from ADHI head image into an offscreen canvas
-    const headCanvas = document.createElement('canvas');
-    let headReady = false;
-    const headImg = new Image();
-    headImg.src = '/images/adhi_dino_head.jpg';
-    headImg.onload = () => {
-      const size = 128;
-      headCanvas.width = size;
-      headCanvas.height = size;
-      const hCtx = headCanvas.getContext('2d');
-      const scale = Math.min(size / headImg.naturalWidth, size / headImg.naturalHeight);
-      const dw = headImg.naturalWidth * scale;
-      const dh = headImg.naturalHeight * scale;
-      const dx = (size - dw) / 2;
-      const dy = (size - dh) / 2;
-      hCtx.drawImage(headImg, dx, dy, dw, dh);
-
-      const imgData = hCtx.getImageData(0, 0, size, size);
-      const d = imgData.data;
-      // Flood-fill / edge-connected near-black removal so dark hair stays intact
-      const visited = new Uint8Array(size * size);
-      const queue = [];
-      for (let x = 0; x < size; x++) {
-        queue.push(x, (size - 1) * size + x);
-      }
-      for (let y = 0; y < size; y++) {
-        queue.push(y * size, y * size + (size - 1));
-      }
-      while (queue.length > 0) {
-        const p = queue.pop();
-        if (visited[p]) continue;
-        visited[p] = 1;
-        const idx = p * 4;
-        const lum = (d[idx] + d[idx + 1] + d[idx + 2]) / 3;
-        if (lum < 26) {
-          d[idx + 3] = 0;
-          const px = p % size;
-          const py = Math.floor(p / size);
-          if (px > 0) queue.push(p - 1);
-          if (px < size - 1) queue.push(p + 1);
-          if (py > 0) queue.push(p - size);
-          if (py < size - 1) queue.push(p + size);
-        }
-      }
-      hCtx.putImageData(imgData, 0, 0);
-      headReady = true;
-    };
-
-    const groundY = 205;
-    let dinoY = groundY;
+    const DURATION_MS = 4500;
+    let startTime = null;
+    let lastTime = null;
+    let groundOffset = 0;
+    let dinoY = 0;
     let dinoVy = 0;
-    let isJumping = false;
-    let legFrame = 0;
-    let frameCount = 0;
-    let currentScore = 0;
+    const GRAVITY = -1950;
+    const JUMP_VELOCITY = 670;
     let finished = false;
     let rafId = null;
 
     const cacti = [
-      { x: 460, w: 18, h: 30 },
-      { x: 780, w: 20, h: 34 }
+      { ref: cactus1Ref, x: 640 },
+      { ref: cactus2Ref, x: 1020 }
+    ];
+    const clouds = [
+      { ref: cloud1Ref, x: 580, speed: 0.35 },
+      { ref: cloud2Ref, x: 240, speed: 0.22 }
     ];
 
-    const dots = Array.from({ length: 24 }, (_, i) => ({
-      x: i * 34 + (i % 3) * 8,
-      y: groundY + 6 + (i % 3) * 4,
-      w: (i % 2) + 2
-    }));
-
-    const triggerJump = () => {
-      if (!isJumping && !finished) {
-        dinoVy = -12.5;
-        isJumping = true;
+    const triggerJump = (vel = JUMP_VELOCITY) => {
+      if (dinoY <= 0.5) {
+        dinoVy = vel;
+        setJumping(true);
       }
     };
 
-    const onKeyDown = (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') {
-        e.preventDefault();
-        triggerJump();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    canvas.addEventListener('pointerdown', triggerJump);
+    const tick = (now) => {
+      if (!startTime) startTime = now;
+      if (!lastTime) lastTime = now;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
 
-    // Draw pixelated Chrome T-Rex body (neck up to shoulder, tail, arms, alternating legs)
-    const drawDinoBody = (x, y, frame) => {
-      ctx.fillStyle = '#f2f2ed';
-      // Tail
-      ctx.fillRect(x - 24, y - 34, 8, 12);
-      ctx.fillRect(x - 18, y - 28, 10, 14);
-      // Torso
-      ctx.fillRect(x - 10, y - 38, 26, 24);
-      ctx.fillRect(x - 4, y - 46, 20, 12);
-      // Neck (where ADHI's head attaches)
-      ctx.fillRect(x + 4, y - 54, 14, 10);
-      // Tiny T-Rex Arm
-      ctx.fillRect(x + 16, y - 34, 8, 4);
-      ctx.fillRect(x + 22, y - 34, 3, 7);
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / DURATION_MS);
+      const val = Math.floor(progress * 100);
+      setScore(String(val).padStart(3, '0'));
 
-      // Alternating Running Legs
-      if (isJumping) {
-        ctx.fillRect(x - 4, y - 14, 6, 14);
-        ctx.fillRect(x + 8, y - 14, 6, 14);
-      } else if (frame === 0) {
-        ctx.fillRect(x - 4, y - 14, 6, 14);
-        ctx.fillRect(x - 4, y - 2, 9, 3);
-        ctx.fillRect(x + 8, y - 14, 6, 8);
-      } else {
-        ctx.fillRect(x - 4, y - 14, 6, 8);
-        ctx.fillRect(x + 8, y - 14, 6, 14);
-        ctx.fillRect(x + 8, y - 2, 9, 3);
+      const speed = 320 + progress * 210;
+      const arenaWidth = arenaRef.current?.clientWidth || 800;
+
+      groundOffset = (groundOffset + speed * dt) % 90;
+      if (groundRef.current) {
+        groundRef.current.style.transform = `translateX(${-groundOffset}px)`;
       }
 
-      // ADHI's Face as the Dino Head
-      if (headReady) {
-        const bob = isJumping ? 0 : frame === 0 ? -1 : 1;
-        ctx.drawImage(headCanvas, x - 12, y - 106 + bob, 56, 56);
-      }
-    };
+      clouds.forEach((c) => {
+        c.x -= speed * c.speed * dt;
+        if (c.x < -80) c.x = arenaWidth + 40;
+        if (c.ref.current) c.ref.current.style.transform = `translateX(${c.x}px)`;
+      });
 
-    const drawCactus = (c) => {
-      ctx.fillStyle = '#c8ff00';
-      // Main stem
-      ctx.fillRect(c.x + c.w * 0.35, groundY - c.h, c.w * 0.3, c.h);
-      // Left arm
-      ctx.fillRect(c.x, groundY - c.h * 0.72, c.w * 0.35, c.h * 0.14);
-      ctx.fillRect(c.x, groundY - c.h * 0.9, c.w * 0.2, c.h * 0.25);
-      // Right arm
-      ctx.fillRect(c.x + c.w * 0.65, groundY - c.h * 0.6, c.w * 0.35, c.h * 0.14);
-      ctx.fillRect(c.x + c.w * 0.8, groundY - c.h * 0.82, c.w * 0.2, c.h * 0.28);
-    };
-
-    const tick = () => {
-      frameCount++;
-      ctx.clearRect(0, 0, W, H);
-
-      // Ground line
-      ctx.fillStyle = '#3a3d45';
-      ctx.fillRect(0, groundY, W, 2);
-
-      // Ground pebbles
-      ctx.fillStyle = '#5a5f6b';
-      for (const dot of dots) {
-        dot.x -= 4.5;
-        if (dot.x < -10) dot.x = W + 10;
-        ctx.fillRect(dot.x, dot.y, dot.w, 2);
-      }
-
-      // Auto-jump before hitting cactus (easy wide spacing)
-      const dinoX = 95;
-      for (const c of cacti) {
-        c.x -= 4.5;
-        if (c.x < -40) c.x = W + 220 + Math.random() * 140;
-        if (!isJumping && c.x - dinoX > 20 && c.x - dinoX < 105) {
-          triggerJump();
+      const dinoX = dinoRef.current?.offsetLeft || 60;
+      cacti.forEach((c, idx) => {
+        c.x -= speed * dt;
+        if (c.x < -40) {
+          const other = cacti[(idx + 1) % cacti.length];
+          c.x = Math.max(arenaWidth + 60, other.x + 280 + Math.random() * 140);
         }
-        drawCactus(c);
-      }
+        if (c.ref.current) c.ref.current.style.transform = `translateX(${c.x}px)`;
 
-      // Jump physics (smooth floaty jump)
-      if (isJumping) {
-        dinoY += dinoVy;
-        dinoVy += 0.55;
-        if (dinoY >= groundY) {
-          dinoY = groundY;
+        if (!finished && c.x > dinoX + 20 && c.x < dinoX + 125) {
+          triggerJump(JUMP_VELOCITY);
+        }
+      });
+
+      if (dinoY > 0 || dinoVy > 0) {
+        dinoY += dinoVy * dt;
+        dinoVy += GRAVITY * dt;
+        if (dinoY <= 0) {
+          dinoY = 0;
           dinoVy = 0;
-          isJumping = false;
+          setJumping(false);
+        }
+        if (dinoRef.current) {
+          dinoRef.current.style.transform = `translateY(${-dinoY}px)`;
         }
       }
 
-      if (frameCount % 6 === 0) legFrame = 1 - legFrame;
-      drawDinoBody(dinoX, dinoY, legFrame);
-
-      // Progress score smoothly to 100
-      if (!finished && frameCount % 2 === 0) {
-        currentScore = Math.min(100, currentScore + 1);
-        setScore(currentScore);
-        if (currentScore >= 100) {
-          finished = true;
-          setExiting(true);
-          setTimeout(() => {
-            onComplete?.();
-          }, 550);
-        }
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else if (!finished) {
+        finished = true;
+        setScore('100');
+        dinoY = 0;
+        triggerJump(520);
+        setTimeout(() => {
+          setLeaving(true);
+          document.body.classList.remove('is-loading');
+          onComplete?.();
+          setTimeout(() => setDone(true), 850);
+        }, 420);
       }
-
-      rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
-      canvas.removeEventListener('pointerdown', triggerJump);
+      document.body.classList.remove('is-loading');
     };
-  }, [onComplete]);
+  }, []);
+
+  if (done) return null;
 
   return (
-    <div className={`dino-loader-overlay ${exiting ? 'is-exiting' : ''}`}>
-      <div className="dino-loader-box">
-        <div className="dino-hud-top">
-          <span className="dino-label">ADHI DINO RUN // INITIALIZING STAR EYE</span>
-          <span className="dino-score">
-            HI 00100 &nbsp; {String(score).padStart(5, '0')}
-          </span>
+    <div id="dino-loader" className={leaving ? 'is-leaving' : ''} role="status" aria-label="Loading">
+      <div className="dino-hud-top">
+        <span>ADHI KANNAN // BOOT SEQUENCE</span>
+        <div className="dino-score-wrap">
+          <span className="dino-hi">HI 00100</span>
+          <span id="dino-score">{score}</span>
         </div>
-
-        <canvas ref={canvasRef} className="dino-canvas" />
-
-        <div className="dino-progress-bar">
-          <div className="dino-progress-fill" style={{ width: `${score}%` }} />
-        </div>
-        <div className="dino-hint">SPACE / TAP TO JUMP • ENTERING AT 100</div>
       </div>
+
+      <div className="dino-arena" ref={arenaRef}>
+        <svg ref={cloud1Ref} className="dino-cloud" style={{ top: '22px', width: '58px' }} viewBox="0 0 64 32">
+          <path d="M18 28h32a10 10 0 0 0 2-19.8A14 14 0 0 0 25 6a11 11 0 0 0-9 10.8A8 8 0 0 0 18 28z" />
+        </svg>
+        <svg ref={cloud2Ref} className="dino-cloud" style={{ top: '62px', width: '46px' }} viewBox="0 0 64 32">
+          <path d="M18 28h32a10 10 0 0 0 2-19.8A14 14 0 0 0 25 6a11 11 0 0 0-9 10.8A8 8 0 0 0 18 28z" />
+        </svg>
+
+        <div className="ground-line" />
+        <div className="ground-texture" ref={groundRef} />
+
+        <div className={`dino-actor ${jumping ? 'is-jumping' : ''}`} ref={dinoRef}>
+          <div className="dino-bob">
+            <img className="dino-head-face" src={FACE_IMG} alt="ADHI Face" />
+            <svg className="dino-body-svg" viewBox="0 0 74 68" aria-hidden="true">
+              <path
+                fill="#f2f2ed"
+                d="M4 30 h6 v6 h6 v-6 h6 v-6 h16 v-12 h14 v16 h-4 v6 h8 v6 h-8 v12 h-22 v-4 h-10 v-6 h-12 z"
+              />
+              <rect x="48" y="34" width="8" height="4" fill="#c8ff00" />
+              <g className="dino-leg dino-leg-a">
+                <rect x="28" y="48" width="6" height="18" fill="#f2f2ed" />
+                <rect x="28" y="62" width="10" height="4" fill="#c8ff00" />
+              </g>
+              <g className="dino-leg dino-leg-b">
+                <rect x="40" y="48" width="6" height="18" fill="#f2f2ed" />
+                <rect x="40" y="62" width="10" height="4" fill="#c8ff00" />
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <svg ref={cactus1Ref} className="dino-cactus" viewBox="0 0 26 46" aria-hidden="true">
+          <path fill="#c8ff00" d="M10 4h6v42h-6zM2 14h5v14h3v5H2zM19 10h5v18h-3v-5h-2z" />
+        </svg>
+        <svg ref={cactus2Ref} className="dino-cactus" viewBox="0 0 26 46" aria-hidden="true">
+          <path fill="#c8ff00" d="M10 8h6v38h-6zM3 18h4v12h3v4H3zM19 16h4v12h-3v-4h-1z" />
+        </svg>
+      </div>
+
+      <div className="dino-caption">LOADING STAR EYE ENGINE // AUTO-RUNNER ACTIVE</div>
     </div>
   );
 }

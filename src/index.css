@@ -1612,93 +1612,191 @@ html, body, #root {
   letter-spacing: -1px;
 }
 
-/* --- ADHI Dino Run Loading Screen --- */
-.dino-loader-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  background: #0c0d0e;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  opacity: 1;
-  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+/* --- CHROME DINO FULL-SCREEN LOADER --- */
+body.is-loading {
+  overflow: hidden;
+  height: 100vh;
 }
 
-.dino-loader-overlay.is-exiting {
+#dino-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #0c0d0e;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  overflow: hidden;
+  font-family: 'Space Mono', monospace;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+#dino-loader.is-leaving {
+  transform: translateY(-100%);
   opacity: 0;
-  transform: scale(1.03);
   pointer-events: none;
 }
 
-.dino-loader-box {
-  width: min(92vw, 760px);
-  background: #121316;
-  border: 2px solid var(--border);
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.85);
-}
-
 .dino-hud-top {
+  position: absolute;
+  top: clamp(18px, 4vw, 36px);
+  left: clamp(18px, 4vw, 42px);
+  right: clamp(18px, 4vw, 42px);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.82rem;
+  font-size: clamp(0.8rem, 2vw, 1.05rem);
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.dino-score-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   font-weight: 700;
 }
 
-.dino-label {
+.dino-hi { opacity: 0.55; }
+
+#dino-score {
   color: var(--lime);
-  letter-spacing: 1px;
+  font-size: clamp(1.1rem, 2.6vw, 1.5rem);
+  min-width: 3ch;
+  text-align: right;
 }
 
-.dino-score {
-  color: var(--white);
-  letter-spacing: 2px;
-}
-
-.dino-canvas {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 720 / 260;
-  background: #0c0d0e;
-  border: 1px solid var(--border);
-  display: block;
-  cursor: pointer;
-}
-
-.dino-progress-bar {
-  width: 100%;
-  height: 6px;
-  background: #1d2026;
+.dino-arena {
+  position: relative;
+  width: min(92vw, 820px);
+  height: clamp(200px, 34vh, 270px);
   overflow: hidden;
 }
 
-.dino-progress-fill {
+.dino-cloud {
+  position: absolute;
+  opacity: 0.22;
+  fill: var(--white);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ground-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 34px;
+  height: 2px;
+  background: var(--white);
+  opacity: 0.75;
+}
+
+.ground-texture {
+  position: absolute;
+  left: 0;
+  bottom: 18px;
+  width: 200%;
+  height: 12px;
+  background-image:
+    radial-gradient(circle, var(--muted) 1.2px, transparent 1.2px),
+    linear-gradient(90deg, var(--muted) 0 12px, transparent 12px 46px);
+  background-size: 64px 8px, 90px 2px;
+  background-position: 0 6px, 14px 2px;
+  background-repeat: repeat-x;
+  opacity: 0.55;
+  will-change: transform;
+}
+
+.dino-actor {
+  position: absolute;
+  left: clamp(32px, 10vw, 96px);
+  bottom: 34px;
+  width: 78px;
+  height: 88px;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.dino-bob {
+  position: relative;
+  width: 100%;
   height: 100%;
-  background: var(--lime);
-  transition: width 0.08s linear;
+  animation: dinoBob 0.26s steps(2, end) infinite;
 }
 
-.dino-hint {
-  font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
+.dino-actor.is-jumping .dino-bob { animation: none; }
+
+.dino-head-face {
+  position: absolute;
+  top: -6px;
+  left: 34px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--lime);
+  background: #000;
+  box-shadow: 0 0 14px rgba(200, 255, 0, 0.25);
+  z-index: 3;
+}
+
+.dino-body-svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 74px;
+  height: 68px;
+  overflow: visible;
+}
+
+.dino-leg-a { animation: legRunA 0.26s steps(2, end) infinite; }
+.dino-leg-b { animation: legRunB 0.26s steps(2, end) infinite; }
+
+.dino-actor.is-jumping .dino-leg-a,
+.dino-actor.is-jumping .dino-leg-b { animation: none; }
+
+@keyframes dinoBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes legRunA {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes legRunB {
+  0% { transform: translateY(-5px); }
+  50% { transform: translateY(0); }
+}
+
+.dino-cactus {
+  position: absolute;
+  bottom: 34px;
+  width: 26px;
+  height: 46px;
+  will-change: transform;
+}
+
+.dino-caption {
+  margin-top: 18px;
+  font-size: 0.75rem;
+  letter-spacing: 2.5px;
   color: var(--muted);
-  text-align: center;
-  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
-/* --- One-by-One Staggered Hero Reveal after Score 100 --- */
-.is-hidden-intro .reveal-step {
+/* --- Staggered Hero Reveal (150-200ms steps) --- */
+.is-pre-reveal .reveal-step {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translateY(24px);
+}
+
+.is-pre-reveal .reveal-1 {
+  transform: translateY(-22px);
 }
 
 .is-revealed .reveal-step {
@@ -1707,8 +1805,14 @@ html, body, #root {
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.is-revealed .reveal-1 { transition-delay: 0.05s; }
-.is-revealed .reveal-2 { transition-delay: 0.22s; }
-.is-revealed .reveal-3 { transition-delay: 0.42s; }
-.is-revealed .reveal-4 { transition-delay: 0.62s; }
-.is-revealed .reveal-5 { transition-delay: 0.82s; }
+.is-revealed .reveal-1 { transition-delay: 80ms; }
+.is-revealed .reveal-2 { transition-delay: 250ms; }
+.is-revealed .reveal-3 { transition-delay: 420ms; }
+.is-revealed .reveal-4 { transition-delay: 600ms; }
+.is-revealed .reveal-5 { transition-delay: 780ms; }
+.is-revealed .reveal-6 { transition-delay: 960ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dino-bob, .dino-leg-a, .dino-leg-b { animation: none !important; }
+  .reveal-step { opacity: 1 !important; transform: none !important; transition: none !important; }
+}
