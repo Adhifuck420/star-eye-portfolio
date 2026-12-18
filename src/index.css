@@ -1611,3 +1611,70 @@ html, body, #root {
   font-weight: 900;
   letter-spacing: -1px;
 }
+
+/* --- ADHI Dino Run Loading Screen --- */
+.dino-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #0c0d0e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dino-loader-overlay.is-exiting {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.dino-chrome-stage {
+  width: min(94vw, 820px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dino-hud-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.dino-score {
+  color: var(--white);
+  letter-spacing: 2px;
+}
+
+.dino-canvas-clean {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 820 / 260;
+  background: transparent;
+  display: block;
+}
+
+/* --- One-by-One Staggered Hero Reveal after Score 100 --- */
+.is-hidden-intro .reveal-step {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.is-revealed .reveal-step {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.is-revealed .reveal-1 { transition-delay: 0.05s; }
+.is-revealed .reveal-2 { transition-delay: 0.22s; }
+.is-revealed .reveal-3 { transition-delay: 0.42s; }
+.is-revealed .reveal-4 { transition-delay: 0.62s; }
+.is-revealed .reveal-5 { transition-delay: 0.82s; }

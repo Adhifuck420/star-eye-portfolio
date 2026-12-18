@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import HeroSection from './components/HeroSection';
 import ProjectCarousel from './components/ProjectCarousel';
 import AdhiFaceStage from './components/AdhiFaceStage';
+import DinoLoader from './components/DinoLoader';
 
 export default function App() {
+  const [introDone, setIntroDone] = useState(false);
   const [logs, setLogs] = useState([
     { sender: 'STAR EYE', text: 'STAR EYE online. Ready for ADHI.' }
   ]);
@@ -274,10 +276,11 @@ export default function App() {
 
   return (
     <>
+      {!introDone && <DinoLoader onComplete={() => setIntroDone(true)} />}
       <div className="noise-overlay" />
-      <div className="poster-shell">
+      <div className={`poster-shell ${introDone ? 'is-revealed' : 'is-hidden-intro'}`}>
         {/* Top Meta Strip */}
-        <header className="top-meta">
+        <header className="top-meta reveal-step reveal-1">
           <div className="meta-col">
             <div>3D ARTIST &amp; AI ARCHITECT</div>
             <div>BLENDER // AFTER EFFECTS // CLAUDE</div>
@@ -295,7 +298,7 @@ export default function App() {
 
         {/* ACID BRUTAL Hero 3-Column: ADHI KANNAN (Left) | ADHI Face + Words (Middle) | 3D Venom + Intro (Right) */}
         <section className="venom-hero-grid">
-          <div className="venom-hero-left">
+          <div className="venom-hero-left reveal-step reveal-2">
             <div className="venom-title-stack">
               <div className="venom-title-white">ADHI</div>
               <div className="venom-title-lime">KANNAN</div>
@@ -334,11 +337,11 @@ export default function App() {
           </div>
 
           {/* MIDDLE: ADHI Face + Hover-Reactive Words (in the exact red-circled space) */}
-          <div className="venom-hero-mid">
+          <div className="venom-hero-mid reveal-step reveal-3">
             <AdhiFaceStage />
           </div>
 
-          <div className="venom-hero-right">
+          <div className="venom-hero-right reveal-step reveal-4">
             {/* Off-white Paper Panel with Bright Acid-Lime Circle behind Interactive 3D Venom */}
             <div className="venom-stage-paper">
               <div className="venom-lime-circle" />
@@ -372,7 +375,7 @@ export default function App() {
         </section>
 
         {/* Bento Grid: Capabilities + Command Console */}
-        <section className="bento-grid">
+        <section className="bento-grid reveal-step reveal-5">
           <div className="bento-left">
             <div className="section-head">
               <h2>CAPABILITIES</h2>
