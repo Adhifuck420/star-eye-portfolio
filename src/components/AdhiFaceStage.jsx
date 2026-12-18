@@ -40,8 +40,8 @@ export default function AdhiFaceStage() {
 
       if (!img.complete || !img.naturalWidth) return;
 
-      // Fit portrait cleanly inside stage with padding
-      const scale = Math.min((width * 0.88) / img.naturalWidth, (height * 0.88) / img.naturalHeight);
+      // Fit portrait big & bold inside stage
+      const scale = Math.min((width * 1.04) / img.naturalWidth, (height * 1.04) / img.naturalHeight);
       const drawW = Math.floor(img.naturalWidth * scale);
       const drawH = Math.floor(img.naturalHeight * scale);
       const offsetX = Math.floor((width - drawW) / 2);
@@ -158,7 +158,6 @@ export default function AdhiFaceStage() {
 
   return (
     <div ref={wrapRef} className="adhi-face-stage">
-      <div className="adhi-face-circle" />
       <img src="/images/adhi_face.jpg" alt="ADHI KANNAN" className="adhi-face-bg" draggable={false} />
       <canvas ref={canvasRef} className="adhi-particle-canvas" />
       {!loaded && (
