@@ -68,6 +68,8 @@ export default function DinoLoader({ onComplete }) {
     let currentScore = 0;
     let finished = false;
     let rafId = null;
+    const startTime = performance.now();
+    const RUN_DURATION_MS = 9400; // 9.4s run + 0.6s fade = 10s total into Hero page
 
     // Obstacles: early trees/cacti -> later flying crows/pterodactyls
     const obstacles = [
@@ -234,17 +236,20 @@ export default function DinoLoader({ onComplete }) {
 
       drawDinoBody(dinoX, dinoY, legFrame);
 
-      // Score ticks up slowly at first, faster as speed rises -> 100
+      // Time-synced self-play score: smoothly reaches 100 in ~9.4s, then 0.6s fade -> 10s total
       if (!finished) {
-        const tickEvery = progress < 0.4 ? 3 : 2;
-        if (frameCount % tickEvery === 0) {
-          currentScore = Math.min(100, currentScore + 1);
+        const elapsed = performance.now() - startTime;
+        const nextScore = Math.min(100, Math.floor((elapsed / RUN_DURATION_MS) * 100));
+        if (nextScore !== currentScore) {
+          currentScore = nextScore;
           setScore(currentScore);
-          if (currentScore >= 100) {
-            finished = true;
-            setExiting(true);
-            setTimeout(() => onComplete?.(), 550);
-          }
+        }
+        if (elapsed >= RUN_DURATION_MS) {
+          currentScore = 100;
+          setScore(100);
+          finished = true;
+          setExiting(true);
+          setTimeout(() => onComplete?.(), 550);
         }
       }
 
