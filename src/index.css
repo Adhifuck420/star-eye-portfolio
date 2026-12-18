@@ -1434,6 +1434,26 @@ html, body, #root {
   z-index: 1;
 }
 
+.adhi-face-bg {
+  position: absolute;
+  height: 88%;
+  width: auto;
+  max-width: 88%;
+  object-fit: contain;
+  filter: invert(1) contrast(1.25);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.adhi-particle-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+}
+
 .adhi-face-img {
   position: relative;
   height: 92%;
