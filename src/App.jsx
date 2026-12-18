@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import HeroSection from './components/HeroSection';
 import ProjectCarousel from './components/ProjectCarousel';
+import AdhiFaceStage from './components/AdhiFaceStage';
 
 export default function App() {
   const [logs, setLogs] = useState([
@@ -333,11 +334,14 @@ export default function App() {
           </div>
 
           <div className="venom-hero-right">
-            {/* Off-white Paper Panel with Bright Acid-Lime Circle behind Interactive 3D Venom */}
+            {/* Off-white Paper Panel: ADHI Interactive Face + Words (Left) & Acid-Lime Circle 3D Venom (Right) */}
             <div className="venom-stage-paper">
-              <div className="venom-lime-circle" />
-              <div className="venom-r3f-wrap">
-                <HeroSection />
+              <AdhiFaceStage />
+              <div className="venom-3d-half">
+                <div className="venom-lime-circle" />
+                <div className="venom-r3f-wrap">
+                  <HeroSection />
+                </div>
               </div>
               <div className="venom-id-strip">ID: ADHI/2026/05 — DRAG 360°</div>
             </div>

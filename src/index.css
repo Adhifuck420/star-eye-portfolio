@@ -1397,12 +1397,89 @@ html, body, #root {
 .venom-stage-paper {
   position: relative;
   background: #e6e6e0;
-  min-height: 320px;
+  min-height: 330px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid var(--border);
+}
+
+@media (max-width: 680px) {
+  .venom-stage-paper {
+    grid-template-columns: 1fr;
+  }
+}
+
+.venom-3d-half {
+  position: relative;
+  height: 330px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.adhi-face-stage {
+  position: relative;
+  height: 330px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 2px solid var(--border);
+  border-right: 1px dashed rgba(12, 13, 14, 0.2);
+  cursor: crosshair;
+}
+
+.adhi-face-circle {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(200, 255, 0, 0.45);
+  z-index: 1;
+}
+
+.adhi-face-img {
+  position: relative;
+  height: 92%;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  z-index: 2;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  user-select: none;
+}
+
+.face-word {
+  position: absolute;
+  z-index: 4;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.face-word.tone-lime {
+  background: var(--lime);
+  color: #0c0d0e;
+}
+
+.face-word.tone-dark {
+  background: #0c0d0e;
+  color: var(--white);
+}
+
+.face-word.tone-blue {
+  background: var(--blue);
+  color: var(--white);
 }
 
 .venom-lime-circle {
