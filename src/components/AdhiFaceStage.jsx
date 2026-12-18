@@ -102,9 +102,9 @@ export default function AdhiFaceStage() {
     wrap.addEventListener('pointermove', onPointerMove);
     wrap.addEventListener('pointerleave', onPointerLeave);
 
-    const radius = 85;
-    const friction = 0.84;
-    const ease = 0.09;
+    const radius = 55;
+    const friction = 0.78;
+    const ease = 0.14;
 
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
@@ -115,15 +115,13 @@ export default function AdhiFaceStage() {
         const dy = p.y - mouse.y;
         const distSq = dx * dx + dy * dy;
 
-        let displaced = 0;
         if (mouse.active && distSq < radius * radius && distSq > 0.01) {
           const dist = Math.sqrt(distSq);
           const force = (radius - dist) / radius;
           const angle = Math.atan2(dy, dx);
-          const push = force * 9.5;
+          const push = force * 2.2;
           p.vx += Math.cos(angle) * push;
           p.vy += Math.sin(angle) * push;
-          displaced = force;
         }
 
         // Spring back cleanly to exact portrait pixel
