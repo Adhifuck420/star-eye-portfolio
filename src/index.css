@@ -1671,8 +1671,8 @@ body.is-loading {
 
 .dino-arena {
   position: relative;
-  width: min(92vw, 820px);
-  height: clamp(200px, 34vh, 270px);
+  width: min(94vw, 1080px);
+  height: clamp(290px, 46vh, 390px);
   overflow: hidden;
 }
 
@@ -1712,10 +1712,10 @@ body.is-loading {
 
 .dino-actor {
   position: absolute;
-  left: clamp(32px, 10vw, 96px);
+  left: clamp(40px, 10vw, 120px);
   bottom: 34px;
-  width: 78px;
-  height: 88px;
+  width: 112px;
+  height: 126px;
   transform-origin: bottom center;
   will-change: transform;
 }
@@ -1731,15 +1731,12 @@ body.is-loading {
 
 .dino-head-face {
   position: absolute;
-  top: -6px;
-  left: 34px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--lime);
-  background: #000;
-  box-shadow: 0 0 14px rgba(200, 255, 0, 0.25);
+  top: -10px;
+  left: 44px;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(200, 255, 0, 0.28));
   z-index: 3;
 }
 
@@ -1747,8 +1744,8 @@ body.is-loading {
   position: absolute;
   bottom: 0;
   left: 0;
-  width: 74px;
-  height: 68px;
+  width: 102px;
+  height: 94px;
   overflow: visible;
 }
 
@@ -1776,8 +1773,8 @@ body.is-loading {
 .dino-cactus {
   position: absolute;
   bottom: 34px;
-  width: 26px;
-  height: 46px;
+  width: 38px;
+  height: 66px;
   will-change: transform;
 }
 

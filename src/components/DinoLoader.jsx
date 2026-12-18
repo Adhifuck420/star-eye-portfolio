@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const FACE_IMG = '/images/dino_face.jpg';
+const FACE_IMG = '/images/dino_face.png';
 
 export default function DinoLoader({ onComplete }) {
   const [score, setScore] = useState('000');
@@ -142,10 +142,10 @@ export default function DinoLoader({ onComplete }) {
       </div>
 
       <div className="dino-arena" ref={arenaRef}>
-        <svg ref={cloud1Ref} className="dino-cloud" style={{ top: '22px', width: '58px' }} viewBox="0 0 64 32">
+        <svg ref={cloud1Ref} className="dino-cloud" style={{ top: '26px', width: '84px' }} viewBox="0 0 64 32">
           <path d="M18 28h32a10 10 0 0 0 2-19.8A14 14 0 0 0 25 6a11 11 0 0 0-9 10.8A8 8 0 0 0 18 28z" />
         </svg>
-        <svg ref={cloud2Ref} className="dino-cloud" style={{ top: '62px', width: '46px' }} viewBox="0 0 64 32">
+        <svg ref={cloud2Ref} className="dino-cloud" style={{ top: '82px', width: '68px' }} viewBox="0 0 64 32">
           <path d="M18 28h32a10 10 0 0 0 2-19.8A14 14 0 0 0 25 6a11 11 0 0 0-9 10.8A8 8 0 0 0 18 28z" />
         </svg>
 
