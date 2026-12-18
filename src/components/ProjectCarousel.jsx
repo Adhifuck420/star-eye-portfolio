@@ -4,39 +4,56 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip1',
     num: '01',
-    title: 'CLIP 01 // MOTION REEL',
+    title: 'MOTION REEL',
     tag: 'BLENDER // 3D SHOWCASE',
-    accent: '#c8ff00',
+    year: '2026',
     likes: 42,
     videoUrl: '/videos/clip 1.mp4'
   },
   {
     id: 'clip2',
     num: '02',
-    title: 'CLIP 02 // AI WORKFLOW',
-    tag: 'STAR EYE // VISUALS',
-    accent: '#1d35ff',
+    title: 'STAR EYE WORKFLOW',
+    tag: 'AI AGENT // VISUALS',
+    year: '2026',
     likes: 58,
     videoUrl: '/videos/clip 2.mp4'
   },
   {
     id: 'clip3',
     num: '03',
-    title: 'CLIP 03 // STUDIO EDIT',
-    tag: 'VFX // AFTER EFFECTS',
-    accent: '#c8ff00',
+    title: 'STUDIO VFX EDIT',
+    tag: 'AFTER EFFECTS // MOTION',
+    year: '2026',
     likes: 74,
     videoUrl: '/videos/clip 3.mp4'
   },
   {
     id: 'clip4',
     num: '04',
-    title: 'CLIP 04 // FINAL CUT',
-    tag: 'CINEMATIC // 2026',
-    accent: '#1d35ff',
+    title: 'CINEMATIC CUT',
+    tag: '3D + VIDEO PIPELINE',
+    year: '2026',
     likes: 61,
     videoUrl: '/videos/clip 4.mp4'
   }
+];
+
+const PROCESS_STEPS = [
+  { icon: '❖', title: 'RESEARCH', desc: 'Understand the problem, audience, and context.' },
+  { icon: '✳', title: 'CONCEPT', desc: 'Explore directions. Sketch. Question. Refine.' },
+  { icon: '⚛', title: 'DESIGN', desc: 'Build visual systems with purpose and edge.' },
+  { icon: '🌐', title: 'DEVELOP', desc: 'Prototype, iterate, and bring 3D & AI to life.' },
+  { icon: '☀', title: 'DELIVER', desc: 'Polish every detail. Launch with impact.' }
+];
+
+const SKILLS_MATRIX = [
+  { name: '3D BLENDER', levels: [0, 0, 0, 1, 2, 2, 2, 0] },
+  { name: 'UI / UX DESIGN', levels: [0, 0, 1, 1, 2, 2, 0, 0] },
+  { name: 'MOTION & VFX', levels: [0, 0, 0, 2, 2, 2, 2, 0] },
+  { name: 'REACT + R3F', levels: [0, 0, 1, 2, 2, 2, 0, 0] },
+  { name: 'AI AUTOMATION', levels: [0, 0, 2, 2, 2, 2, 0, 0] },
+  { name: 'VIDEO EDITING', levels: [0, 0, 0, 2, 2, 2, 2, 0] }
 ];
 
 export default function ProjectCarousel() {
@@ -53,7 +70,7 @@ export default function ProjectCarousel() {
     }
   });
 
-  const [activeIndex, setActiveIndex] = useState(1);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalPhase, setModalPhase] = useState('closed'); // 'closed' | 'opening' | 'open' | 'closing'
   const [originOffset, setOriginOffset] = useState({ x: 0, y: 0 });
@@ -170,14 +187,6 @@ export default function ProjectCarousel() {
     e.target.value = '';
   };
 
-  const getOffset = (idx) => {
-    const len = projects.length;
-    let diff = idx - activeIndex;
-    if (diff > len / 2) diff -= len;
-    if (diff < -len / 2) diff += len;
-    return diff;
-  };
-
   const isCollapsed = modalPhase === 'opening' || modalPhase === 'closing';
   const modalBoxStyle = isCollapsed
     ? {
@@ -190,7 +199,7 @@ export default function ProjectCarousel() {
       };
 
   return (
-    <section className="arc-showcase">
+    <section className="acid-projects-wrap">
       <input
         ref={fileInputRef}
         type="file"
@@ -199,98 +208,130 @@ export default function ProjectCarousel() {
         onChange={handleVideoFile}
       />
 
-      {/* Editorial Arc Header */}
-      <div className="arc-top-bar">
-        <span>SELECTED<br />PROJECTS</span>
-        <span className="arc-cross">+</span>
-        <div className="arc-kinetic-title">
-          <span className="arc-title-back">WORK REEL</span>
-          <span className="arc-title-front">WORK REEL</span>
-        </div>
-        <span className="arc-cross">+</span>
-        <span style={{ textAlign: 'right' }}>ADHI<br />CLIP 01 — 04</span>
-      </div>
+      {/* Top Row: SELECTED PROJECTS (Left) + PROCESS NOTES (Right) */}
+      <div className="acid-main-grid">
+        {/* LEFT: SELECTED PROJECTS 01 - 04 */}
+        <div className="acid-selected-col">
+          <div className="acid-col-head">SELECTED PROJECTS</div>
 
-      {/* Curved Arc Card Wheel (Click any card to smoothly expand & play) */}
-      <div className="arc-stage">
-        {projects.map((proj, idx) => {
-          const offset = getOffset(idx);
-          const abs = Math.abs(offset);
-          const isCenter = offset === 0;
-          const visible = abs <= 2.2;
-
-          const translateX = offset * 245;
-          const translateY = abs * abs * 26;
-          const rotateDeg = offset * 10;
-          const scale = isCenter ? 1.06 : Math.max(0.8, 1 - abs * 0.1);
-          const zIndex = 20 - abs * 4;
-          const opacity = visible ? 1 - abs * 0.14 : 0;
-
-          return (
-            <article
-              key={proj.id}
-              className={`arc-card ${isCenter ? 'is-center' : ''}`}
-              onClick={(e) => openCardModal(idx, e.currentTarget)}
-              style={{
-                transform: `translateX(${translateX}px) translateY(${translateY}px) rotate(${rotateDeg}deg) scale(${scale})`,
-                zIndex,
-                opacity,
-                pointerEvents: visible ? 'auto' : 'none',
-                borderColor: isCenter ? proj.accent : 'var(--border)'
-              }}
-            >
-              <div className="arc-card-media" style={{ '--card-accent': proj.accent }}>
-                <div className="arc-placeholder">
-                  <span className="arc-num">{proj.num}</span>
-                  <span className="arc-play-glyph">▶</span>
-                  <small>CLICK TO PLAY</small>
+          <div className="acid-project-rows">
+            {projects.map((proj, idx) => (
+              <div
+                key={proj.id}
+                className="acid-proj-row"
+                onClick={(e) => openCardModal(idx, e.currentTarget)}
+              >
+                <div className="acid-num-block">
+                  <span className="acid-num">{proj.num}</span>
+                  <span className="acid-vbar">|||</span>
                 </div>
 
-                <button
-                  className="arc-upload-pill"
-                  onClick={(e) => triggerVideoUpload(e, proj.id)}
-                >
-                  + VIDEO
-                </button>
-              </div>
+                <div className="acid-proj-thumb">
+                  <div className="acid-thumb-overlay">
+                    <span className="acid-thumb-play">▶</span>
+                    <span className="acid-thumb-label">PLAY {proj.num}</span>
+                  </div>
+                  <button
+                    className="arc-upload-pill"
+                    onClick={(e) => triggerVideoUpload(e, proj.id)}
+                  >
+                    + VIDEO
+                  </button>
+                </div>
 
-              <div className="arc-card-footer">
+                <div className="acid-proj-info">
+                  <div>
+                    <div className="acid-proj-title">{proj.title}</div>
+                    <div className="acid-proj-meta">{proj.tag}</div>
+                    <div className="acid-proj-year">{proj.year}</div>
+                  </div>
+                  <div className="acid-proj-actions">
+                    <button
+                      className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
+                      onClick={(e) => toggleLike(e, proj.id)}
+                    >
+                      <span>{proj.liked ? '♥' : '♡'}</span>
+                      <span>{proj.likes}</span>
+                    </button>
+                    <span className="acid-arrow">↗</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="acid-archive-foot">
+            <span>CLICK ANY PROJECT TO WATCH IN THEATER</span>
+            <span>+</span>
+          </div>
+        </div>
+
+        {/* RIGHT: PROCESS NOTES */}
+        <div className="acid-process-col">
+          <div className="acid-col-head lime-txt">PROCESS NOTES</div>
+          <div className="acid-process-list">
+            {PROCESS_STEPS.map((step) => (
+              <div key={step.title} className="acid-process-row">
+                <div className="acid-process-icon">{step.icon}</div>
                 <div>
-                  <div className="arc-card-tag">{proj.tag}</div>
-                  <div className="arc-card-title">{proj.title}</div>
+                  <div className="acid-process-title">{step.title}</div>
+                  <div className="acid-process-desc">{step.desc}</div>
                 </div>
-                <button
-                  className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
-                  onClick={(e) => toggleLike(e, proj.id)}
-                >
-                  <span>{proj.liked ? '♥' : '♡'}</span>
-                  <span>{proj.likes}</span>
-                </button>
               </div>
-            </article>
-          );
-        })}
+            ))}
+          </div>
+        </div>
       </div>
 
-      {/* Bottom Prev / Ring / Next */}
-      <div className="arc-bottom-controls">
-        <button
-          className="btn-outline"
-          onClick={() => setActiveIndex((prev) => (prev - 1 + projects.length) % projects.length)}
-        >
-          ← PREV
-        </button>
-
-        <div className="arc-ring-badge">
-          <span>▲<br />{activeProject.num} / 0{projects.length}</span>
+      {/* Bottom Row: SKILLS MATRIX (Left) + QUOTE & TOOLS LIME CARD (Right) */}
+      <div className="acid-bottom-grid">
+        <div className="acid-matrix-card">
+          <div className="acid-col-head">SKILLS MATRIX</div>
+          <div className="matrix-rows">
+            {SKILLS_MATRIX.map((row) => (
+              <div key={row.name} className="matrix-row">
+                <span className="matrix-label">{row.name}</span>
+                <div className="matrix-cells">
+                  {row.levels.map((lv, i) => (
+                    <span
+                      key={i}
+                      className={`m-cell ${lv === 2 ? 'is-lime' : lv === 1 ? 'is-white' : ''}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="matrix-scale">
+            <span>BASIC</span>
+            <span>EXPERT</span>
+          </div>
         </div>
 
-        <button
-          className="btn-outline"
-          onClick={() => setActiveIndex((prev) => (prev + 1) % projects.length)}
-        >
-          NEXT →
-        </button>
+        <div className="acid-quote-tools">
+          <div className="acid-quote-box">
+            <div className="acid-quote-text">
+              “DESIGN IS<br />INTELLIGENCE<br />MADE VISIBLE.”
+            </div>
+            <div className="acid-quote-foot">
+              <span>🌐</span>
+              <span>+</span>
+            </div>
+          </div>
+
+          <div className="acid-tools-box">
+            <div className="acid-tools-head">TOOLS</div>
+            <ul className="acid-tools-list">
+              <li>BLENDER 3D</li>
+              <li>AFTER EFFECTS</li>
+              <li>REACT THREE FIBER</li>
+              <li>PREMIERE PRO</li>
+              <li>FIGMA</li>
+              <li>STAR EYE AI</li>
+            </ul>
+            <div className="acid-tools-star">✳</div>
+          </div>
+        </div>
       </div>
 
       {/* Smooth Expand & Reverse-Close Non-Downloadable Center Video Modal */}
@@ -305,7 +346,6 @@ export default function ProjectCarousel() {
             onClick={(e) => e.stopPropagation()}
             onContextMenu={(e) => e.preventDefault()}
           >
-            {/* Top-Right Close (X) */}
             <button
               className="vid-close-x"
               onClick={closeCardModal}
@@ -329,7 +369,6 @@ export default function ProjectCarousel() {
               className="vid-modal-video"
             />
 
-            {/* Center Play/Pause + Speaker Sound Controls */}
             <div className="vid-center-controls">
               <button
                 className="vid-ux-btn vid-play-btn"

@@ -933,3 +933,352 @@ html, body, #root {
   color: var(--lime);
   font-size: 0.65rem;
 }
+
+/* --- ACID BRUTAL Project Page Layout (Selected Projects + Process Notes + Skills Matrix + Tools) --- */
+.acid-projects-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.acid-main-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1024px) {
+  .acid-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acid-selected-col,
+.acid-process-col,
+.acid-matrix-card {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.acid-col-head {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.acid-col-head.lime-txt {
+  color: var(--lime);
+}
+
+.acid-project-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.acid-proj-row {
+  display: grid;
+  grid-template-columns: 95px 240px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.acid-proj-row:hover {
+  background: rgba(200, 255, 0, 0.05);
+}
+
+@media (max-width: 720px) {
+  .acid-proj-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acid-num-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.acid-num {
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 3.4rem;
+  line-height: 0.9;
+  color: var(--lime);
+}
+
+.acid-vbar {
+  writing-mode: vertical-rl;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+.acid-proj-thumb {
+  position: relative;
+  height: 112px;
+  background: linear-gradient(135deg, #1b1d22, #090a0c);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.acid-proj-row:hover .acid-proj-thumb {
+  border-color: var(--lime);
+}
+
+.acid-thumb-overlay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.acid-thumb-play {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #08090b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.acid-thumb-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.acid-proj-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.acid-proj-title {
+  font-family: 'Anton', sans-serif;
+  font-size: 1.35rem;
+  letter-spacing: 1px;
+  color: var(--white);
+}
+
+.acid-proj-meta {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.acid-proj-year {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--lime);
+  margin-top: 2px;
+}
+
+.acid-proj-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.acid-arrow {
+  color: var(--lime);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.acid-archive-foot {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+  padding-top: 4px;
+}
+
+/* Process Notes */
+.acid-process-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.acid-process-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.acid-process-row:last-child {
+  border-bottom: none;
+}
+
+.acid-process-icon {
+  font-size: 1.9rem;
+  color: var(--muted);
+  min-width: 38px;
+  text-align: center;
+}
+
+.acid-process-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 3px;
+}
+
+.acid-process-desc {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Bottom Grid: Skills Matrix + Quote/Tools */
+.acid-bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 980px) {
+  .acid-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.matrix-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.matrix-row {
+  display: grid;
+  grid-template-columns: 135px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.matrix-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.matrix-cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.m-cell {
+  height: 16px;
+  background: #23262b;
+  border: 1px solid #2e3238;
+}
+
+.m-cell.is-white {
+  background: var(--white);
+}
+
+.m-cell.is-lime {
+  background: var(--lime);
+}
+
+.matrix-scale {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 145px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.acid-quote-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 2px solid var(--border);
+}
+
+@media (max-width: 600px) {
+  .acid-quote-tools {
+    grid-template-columns: 1fr;
+  }
+}
+
+.acid-quote-box {
+  background: #101215;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.acid-quote-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--lime);
+}
+
+.acid-quote-foot {
+  display: flex;
+  justify-content: space-between;
+  color: var(--lime);
+  font-size: 1.1rem;
+}
+
+.acid-tools-box {
+  background: var(--lime);
+  color: #0c0d0e;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.acid-tools-head {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.acid-tools-list {
+  list-style: none;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.acid-tools-star {
+  align-self: flex-end;
+  font-size: 2rem;
+  line-height: 1;
+}
