@@ -134,12 +134,7 @@ export default function AdhiFaceStage() {
         p.x += p.vx;
         p.y += p.vy;
 
-        const moveAmt = Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy);
-        if (moveAmt > 3 || displaced > 0.25) {
-          ctx.fillStyle = `rgba(29, 53, 255, ${Math.min(1, p.alpha + 0.2)})`;
-        } else {
-          ctx.fillStyle = `rgba(12, 13, 14, ${p.alpha})`;
-        }
+        ctx.fillStyle = `rgba(12, 13, 14, ${p.alpha})`;
         ctx.fillRect(p.x, p.y, p.size, p.size);
       }
 
