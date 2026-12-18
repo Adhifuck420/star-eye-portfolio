@@ -4,8 +4,8 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip1',
     num: '01',
-    title: 'MOTION REEL',
-    tag: 'BLENDER // 3D SHOWCASE',
+    title: 'SYMBIOTE 3D REEL',
+    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
     year: '2026',
     likes: 42,
     videoUrl: '/videos/clip 1.mp4'
@@ -13,8 +13,8 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip2',
     num: '02',
-    title: 'STAR EYE WORKFLOW',
-    tag: 'AI AGENT // VISUALS',
+    title: 'STAR EYE PIPELINE',
+    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
     year: '2026',
     likes: 58,
     videoUrl: '/videos/clip 2.mp4'
@@ -22,8 +22,8 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip3',
     num: '03',
-    title: 'STUDIO VFX EDIT',
-    tag: 'AFTER EFFECTS // MOTION',
+    title: 'VFX MOTION STUDY',
+    tag: 'AFTER EFFECTS // BLENDER // CLAUDE',
     year: '2026',
     likes: 74,
     videoUrl: '/videos/clip 3.mp4'
@@ -31,13 +31,60 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip4',
     num: '04',
-    title: 'CINEMATIC CUT',
-    tag: '3D + VIDEO PIPELINE',
+    title: 'FINAL COMPOSITE',
+    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
     year: '2026',
     likes: 61,
     videoUrl: '/videos/clip 4.mp4'
   }
 ];
+
+function VideoCenterThumb({ videoUrl, alt }) {
+  const [thumbSrc, setThumbSrc] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const video = document.createElement('video');
+    video.src = encodeURI(videoUrl);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+
+    const captureFrame = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 270;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        if (!cancelled) setThumbSrc(canvas.toDataURL('image/jpeg', 0.8));
+      } catch {
+        // Fallback if frame capture fails
+      } finally {
+        video.src = '';
+        video.load();
+      }
+    };
+
+    const onLoadedMeta = () => {
+      const mid = Number.isFinite(video.duration) && video.duration > 0 ? video.duration * 0.5 : 1.5;
+      video.currentTime = mid;
+    };
+
+    video.addEventListener('loadedmetadata', onLoadedMeta, { once: true });
+    video.addEventListener('seeked', captureFrame, { once: true });
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener('loadedmetadata', onLoadedMeta);
+      video.removeEventListener('seeked', captureFrame);
+      video.src = '';
+    };
+  }, [videoUrl]);
+
+  if (!thumbSrc) return null;
+  return <img src={thumbSrc} alt={alt} className="acid-thumb-img" />;
+}
 
 const PROCESS_STEPS = [
   { icon: '❖', title: 'RESEARCH', desc: 'Understand the problem, audience, and context.' },
@@ -227,6 +274,8 @@ export default function ProjectCarousel() {
                 </div>
 
                 <div className="acid-proj-thumb">
+                  <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} />
+                  <div className="acid-thumb-tint" />
                   <div className="acid-thumb-overlay">
                     <span className="acid-thumb-play">▶</span>
                     <span className="acid-thumb-label">PLAY {proj.num}</span>
@@ -324,9 +373,9 @@ export default function ProjectCarousel() {
             <ul className="acid-tools-list">
               <li>BLENDER 3D</li>
               <li>AFTER EFFECTS</li>
+              <li>CLAUDE AI</li>
               <li>REACT THREE FIBER</li>
               <li>PREMIERE PRO</li>
-              <li>FIGMA</li>
               <li>STAR EYE AI</li>
             </ul>
             <div className="acid-tools-star">✳</div>
