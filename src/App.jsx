@@ -296,8 +296,8 @@ export default function App() {
         <section className="venom-hero-grid">
           <div className="venom-hero-left">
             <div className="venom-title-stack">
-              <div className="venom-title-white">VENOM</div>
-              <div className="venom-title-lime">STUDIO</div>
+              <div className="venom-title-white">ADHI</div>
+              <div className="venom-title-lime">KANNAN</div>
             </div>
 
             <div className="venom-sub-row">
