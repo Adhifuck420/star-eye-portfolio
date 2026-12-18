@@ -293,7 +293,7 @@ export default function App() {
           </div>
         </header>
 
-        {/* ACID BRUTAL Hero Split: Giant VENOM STUDIO (Left) + Lime Circle 3D Venom & Introduction Card (Right) */}
+        {/* ACID BRUTAL Hero 3-Column: ADHI KANNAN (Left) | ADHI Face + Words (Middle) | 3D Venom + Intro (Right) */}
         <section className="venom-hero-grid">
           <div className="venom-hero-left">
             <div className="venom-title-stack">
@@ -333,15 +333,17 @@ export default function App() {
             </div>
           </div>
 
+          {/* MIDDLE: ADHI Face + Hover-Reactive Words (in the exact red-circled space) */}
+          <div className="venom-hero-mid">
+            <AdhiFaceStage />
+          </div>
+
           <div className="venom-hero-right">
-            {/* Off-white Paper Panel: ADHI Interactive Face + Words (Left) & Acid-Lime Circle 3D Venom (Right) */}
+            {/* Off-white Paper Panel with Bright Acid-Lime Circle behind Interactive 3D Venom */}
             <div className="venom-stage-paper">
-              <AdhiFaceStage />
-              <div className="venom-3d-half">
-                <div className="venom-lime-circle" />
-                <div className="venom-r3f-wrap">
-                  <HeroSection />
-                </div>
+              <div className="venom-lime-circle" />
+              <div className="venom-r3f-wrap">
+                <HeroSection />
               </div>
               <div className="venom-id-strip">ID: ADHI/2026/05 — DRAG 360°</div>
             </div>
