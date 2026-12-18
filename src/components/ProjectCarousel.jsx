@@ -6,6 +6,7 @@ const INITIAL_PROJECTS = [
     num: '01',
     title: 'CLIP 01 // MOTION REEL',
     tag: 'BLENDER // 3D SHOWCASE',
+    accent: '#c8ff00',
     likes: 42,
     videoUrl: '/videos/clip 1.mp4'
   },
@@ -14,6 +15,7 @@ const INITIAL_PROJECTS = [
     num: '02',
     title: 'CLIP 02 // AI WORKFLOW',
     tag: 'STAR EYE // VISUALS',
+    accent: '#1d35ff',
     likes: 58,
     videoUrl: '/videos/clip 2.mp4'
   },
@@ -22,6 +24,7 @@ const INITIAL_PROJECTS = [
     num: '03',
     title: 'CLIP 03 // STUDIO EDIT',
     tag: 'VFX // AFTER EFFECTS',
+    accent: '#c8ff00',
     likes: 74,
     videoUrl: '/videos/clip 3.mp4'
   },
@@ -30,6 +33,7 @@ const INITIAL_PROJECTS = [
     num: '04',
     title: 'CLIP 04 // FINAL CUT',
     tag: 'CINEMATIC // 2026',
+    accent: '#1d35ff',
     likes: 61,
     videoUrl: '/videos/clip 4.mp4'
   }
@@ -49,34 +53,67 @@ export default function ProjectCarousel() {
     }
   });
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
-  const stageVideoRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalPhase, setModalPhase] = useState('closed'); // 'closed' | 'opening' | 'open' | 'closing'
+  const [originOffset, setOriginOffset] = useState({ x: 0, y: 0 });
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const modalVideoRef = useRef(null);
   const fileInputRef = useRef(null);
   const uploadTargetId = useRef(null);
 
   const activeProject = projects[activeIndex];
 
-  useEffect(() => {
-    const vid = stageVideoRef.current;
-    if (!vid) return;
-    vid.load();
-    if (isPlaying) {
-      const playPromise = vid.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
-    }
-  }, [activeIndex, activeProject.videoUrl]);
-
-  const handlePlayCard = (idx) => {
+  const openCardModal = (idx, cardEl) => {
     setActiveIndex(idx);
+    if (cardEl) {
+      const rect = cardEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2 - window.innerWidth / 2;
+      const cy = rect.top + rect.height / 2 - window.innerHeight / 2;
+      setOriginOffset({ x: cx, y: cy });
+    } else {
+      setOriginOffset({ x: 0, y: 0 });
+    }
+
+    setModalOpen(true);
+    setModalPhase('opening');
     setIsPlaying(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setModalPhase('open');
+      });
+    });
   };
 
-  const togglePlay = () => {
-    const vid = stageVideoRef.current;
+  const closeCardModal = () => {
+    if (modalPhase === 'closing') return;
+    if (modalVideoRef.current) modalVideoRef.current.pause();
+    setModalPhase('closing');
+    setTimeout(() => {
+      setModalOpen(false);
+      setModalPhase('closed');
+    }, 450);
+  };
+
+  useEffect(() => {
+    if (modalPhase === 'open' && modalVideoRef.current) {
+      modalVideoRef.current.play().catch(() => {});
+    }
+  }, [modalPhase, activeIndex]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && modalOpen) closeCardModal();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalOpen, modalPhase]);
+
+  const togglePlay = (e) => {
+    e.stopPropagation();
+    const vid = modalVideoRef.current;
     if (!vid) return;
     if (vid.paused) {
       vid.play().catch(() => {});
@@ -87,21 +124,12 @@ export default function ProjectCarousel() {
     }
   };
 
-  const toggleMute = () => {
-    const vid = stageVideoRef.current;
+  const toggleMute = (e) => {
+    e.stopPropagation();
+    const vid = modalVideoRef.current;
     if (!vid) return;
     vid.muted = !vid.muted;
     setIsMuted(vid.muted);
-  };
-
-  const goPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + projects.length) % projects.length);
-    setIsPlaying(true);
-  };
-
-  const goNext = () => {
-    setActiveIndex((prev) => (prev + 1) % projects.length);
-    setIsPlaying(true);
   };
 
   const toggleLike = (e, id) => {
@@ -139,12 +167,30 @@ export default function ProjectCarousel() {
           : p
       )
     );
-    setIsPlaying(true);
     e.target.value = '';
   };
 
+  const getOffset = (idx) => {
+    const len = projects.length;
+    let diff = idx - activeIndex;
+    if (diff > len / 2) diff -= len;
+    if (diff < -len / 2) diff += len;
+    return diff;
+  };
+
+  const isCollapsed = modalPhase === 'opening' || modalPhase === 'closing';
+  const modalBoxStyle = isCollapsed
+    ? {
+        transform: `translate(${originOffset.x}px, ${originOffset.y}px) scale(0.28)`,
+        opacity: 0
+      }
+    : {
+        transform: 'translate(0px, 0px) scale(1)',
+        opacity: 1
+      };
+
   return (
-    <section className="bento-reel-shell">
+    <section className="arc-showcase">
       <input
         ref={fileInputRef}
         type="file"
@@ -153,137 +199,161 @@ export default function ProjectCarousel() {
         onChange={handleVideoFile}
       />
 
-      {/* Top Rounded Header Pill Bar (matching video) */}
-      <div className="bento-reel-top">
-        <div className="bento-brand-pill">STAR EYE // REEL</div>
-        <div className="bento-top-right">
-          <span className="bento-email">adhimilu@gmail.com</span>
-          <button className="bento-nav-pill" onClick={goPrev} title="Previous Clip">← PREV</button>
-          <button className="bento-nav-pill" onClick={goNext} title="Next Clip">NEXT →</button>
+      {/* Editorial Arc Header */}
+      <div className="arc-top-bar">
+        <span>SELECTED<br />PROJECTS</span>
+        <span className="arc-cross">+</span>
+        <div className="arc-kinetic-title">
+          <span className="arc-title-back">WORK REEL</span>
+          <span className="arc-title-front">WORK REEL</span>
         </div>
+        <span className="arc-cross">+</span>
+        <span style={{ textAlign: 'right' }}>ADHI<br />CLIP 01 — 04</span>
       </div>
 
-      {/* Main Split: Left Sliding Cards (moves left smoothly 0.5s) | Right Active Video Player */}
-      <div className="bento-reel-main">
-        {/* LEFT: Smooth 0.5s Horizontal Sliding Track */}
-        <div className="bento-left-col">
-          <div className="bento-track-viewport">
-            <div
-              className="bento-track-slider"
-              style={{ transform: `translateX(-${activeIndex * 244}px)` }}
+      {/* Curved Arc Card Wheel (Click any card to smoothly expand & play) */}
+      <div className="arc-stage">
+        {projects.map((proj, idx) => {
+          const offset = getOffset(idx);
+          const abs = Math.abs(offset);
+          const isCenter = offset === 0;
+          const visible = abs <= 2.2;
+
+          const translateX = offset * 245;
+          const translateY = abs * abs * 26;
+          const rotateDeg = offset * 10;
+          const scale = isCenter ? 1.06 : Math.max(0.8, 1 - abs * 0.1);
+          const zIndex = 20 - abs * 4;
+          const opacity = visible ? 1 - abs * 0.14 : 0;
+
+          return (
+            <article
+              key={proj.id}
+              className={`arc-card ${isCenter ? 'is-center' : ''}`}
+              onClick={(e) => openCardModal(idx, e.currentTarget)}
+              style={{
+                transform: `translateX(${translateX}px) translateY(${translateY}px) rotate(${rotateDeg}deg) scale(${scale})`,
+                zIndex,
+                opacity,
+                pointerEvents: visible ? 'auto' : 'none',
+                borderColor: isCenter ? proj.accent : 'var(--border)'
+              }}
             >
-              {projects.map((proj, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <article
-                    key={proj.id}
-                    className={`bento-vid-card ${isActive ? 'is-active' : ''}`}
-                    onClick={() => handlePlayCard(idx)}
-                  >
-                    <div className="bento-vid-thumb">
-                      <div className="bento-thumb-graphic">
-                        <span className="bento-thumb-num">{proj.num}</span>
-                        <span className="bento-thumb-tag">{proj.tag}</span>
-                      </div>
-                      <div className="bento-play-badge">
-                        {isActive && isPlaying ? '❚❚ PLAYING' : '▶ PLAY'}
-                      </div>
-                      <button
-                        className="arc-upload-pill"
-                        onClick={(e) => triggerVideoUpload(e, proj.id)}
-                      >
-                        + VIDEO
-                      </button>
-                    </div>
-                    <div className="bento-vid-meta">
-                      <div>
-                        <div className="arc-card-tag">{proj.num} // {proj.tag}</div>
-                        <div className="arc-card-title">{proj.title}</div>
-                      </div>
-                      <button
-                        className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
-                        onClick={(e) => toggleLike(e, proj.id)}
-                      >
-                        <span>{proj.liked ? '♥' : '♡'}</span>
-                        <span>{proj.likes}</span>
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
+              <div className="arc-card-media" style={{ '--card-accent': proj.accent }}>
+                <div className="arc-placeholder">
+                  <span className="arc-num">{proj.num}</span>
+                  <span className="arc-play-glyph">▶</span>
+                  <small>CLICK TO PLAY</small>
+                </div>
 
-          {/* Bottom-Left Accent Bento Card + Prev/Next (matching purple card in video) */}
-          <div className="bento-accent-row">
-            <div className="bento-purple-card" onClick={goNext}>
-              <div className="purple-card-text">
-                We craft<br />bold 3D &amp;<br />motion.
+                <button
+                  className="arc-upload-pill"
+                  onClick={(e) => triggerVideoUpload(e, proj.id)}
+                >
+                  + VIDEO
+                </button>
               </div>
-              <span className="purple-arrow">↗</span>
-            </div>
 
-            <div className="bento-stat-card">
-              <div className="stat-card-big">{activeProject.num} / 0{projects.length}</div>
-              <div className="stat-card-sub">ACTIVE CLIP<br />0.5S SMOOTH SLIDE</div>
-              <div className="stat-card-btns">
-                <button className="bento-circle-btn" onClick={goPrev}>←</button>
-                <button className="bento-circle-btn" onClick={goNext}>→</button>
+              <div className="arc-card-footer">
+                <div>
+                  <div className="arc-card-tag">{proj.tag}</div>
+                  <div className="arc-card-title">{proj.title}</div>
+                </div>
+                <button
+                  className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
+                  onClick={(e) => toggleLike(e, proj.id)}
+                >
+                  <span>{proj.liked ? '♥' : '♡'}</span>
+                  <span>{proj.likes}</span>
+                </button>
               </div>
-            </div>
-          </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* Bottom Prev / Ring / Next */}
+      <div className="arc-bottom-controls">
+        <button
+          className="btn-outline"
+          onClick={() => setActiveIndex((prev) => (prev - 1 + projects.length) % projects.length)}
+        >
+          ← PREV
+        </button>
+
+        <div className="arc-ring-badge">
+          <span>▲<br />{activeProject.num} / 0{projects.length}</span>
         </div>
 
-        {/* RIGHT: Active Video Player Stage */}
-        <div className="bento-right-stage">
-          <div className="stage-header">
-            <div>
-              <span className="stage-pill">{activeProject.num} // {activeProject.tag}</span>
-              <h3>{activeProject.title}</h3>
-            </div>
-            <div className="stage-actions">
-              <button className="btn-primary" onClick={togglePlay}>
-                {isPlaying ? '❚❚ PAUSE' : '▶ PLAY'}
-              </button>
-              <button className="btn-outline" onClick={toggleMute}>
-                {isMuted ? '🔇 UNMUTE' : '🔊 MUTE'}
-              </button>
-              <button
-                className={`arc-like-btn ${activeProject.liked ? 'liked' : ''}`}
-                onClick={(e) => toggleLike(e, activeProject.id)}
-              >
-                <span>{activeProject.liked ? '♥' : '♡'}</span>
-                <span>{activeProject.likes}</span>
-              </button>
-            </div>
-          </div>
+        <button
+          className="btn-outline"
+          onClick={() => setActiveIndex((prev) => (prev + 1) % projects.length)}
+        >
+          NEXT →
+        </button>
+      </div>
 
-          <div className="bento-player-box">
+      {/* Smooth Expand & Reverse-Close Non-Downloadable Center Video Modal */}
+      {modalOpen && (
+        <div
+          className={`vid-modal-backdrop ${isCollapsed ? 'is-hidden' : ''}`}
+          onClick={closeCardModal}
+        >
+          <div
+            className="vid-modal-box"
+            style={modalBoxStyle}
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {/* Top-Right Close (X) */}
+            <button
+              className="vid-close-x"
+              onClick={closeCardModal}
+              aria-label="Close video"
+              title="Close (Reverse Animation)"
+            >
+              ✕
+            </button>
+
             <video
-              ref={stageVideoRef}
+              ref={modalVideoRef}
               src={encodeURI(activeProject.videoUrl)}
               preload="auto"
               loop
               muted={isMuted}
               playsInline
-              controls
-              className="stage-video"
+              disablePictureInPicture
+              controlsList="nodownload noplaybackrate"
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={togglePlay}
+              className="vid-modal-video"
             />
+
+            {/* Center Play/Pause + Speaker Sound Controls */}
+            <div className="vid-center-controls">
+              <button
+                className="vid-ux-btn vid-play-btn"
+                onClick={togglePlay}
+                title={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? '❚❚' : '▶'}
+              </button>
+              <button
+                className="vid-ux-btn vid-speaker-btn"
+                onClick={toggleMute}
+                title={isMuted ? 'Unmute Sound' : 'Mute Sound'}
+              >
+                {isMuted ? '🔇' : '🔊'}
+              </button>
+            </div>
+
+            <div className="vid-modal-caption">
+              <span>{activeProject.num} // {activeProject.title}</span>
+              <span className="vid-tag-accent">{activeProject.tag}</span>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Bottom Collaboration Bar (matching video) */}
-      <div className="bento-reel-bottom">
-        <div className="bento-collab-title">Collaboration</div>
-        <div className="bento-collab-desc">
-          Select any clip on the left or use Prev / Next — cards slide smoothly left in 0.5s while the stage plays on the right.
-        </div>
-        <button className="bento-getmore-pill" onClick={goNext}>
-          <span>Next Clip</span>
-          <span className="getmore-dot">→</span>
-        </button>
-      </div>
+      )}
     </section>
   );
 }
