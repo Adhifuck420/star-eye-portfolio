@@ -278,50 +278,46 @@ export default function App() {
         {/* Top Meta Strip */}
         <header className="top-meta">
           <div className="meta-col">
-            <div>CREATOR: ADHI</div>
-            <div>DISTRIBUTED AI AGENT</div>
-            <div>VOICE + PC + BLENDER</div>
+            <div>3D ARTIST &amp; AI ARCHITECT</div>
+            <div>BLENDER // AFTER EFFECTS // CLAUDE</div>
           </div>
+          <div className="meta-globe">🌐</div>
           <div className="meta-col meta-center">
             <span className="dot-live" />
-            <span>ACTIVE WORKSTATION<br />MULTI-NODE READY</span>
+            <span>BASED IN<br />WORLDWIDE</span>
           </div>
           <div className="meta-col meta-right">
-            <div className="sticker-blue">SYSTEMS ONLINE</div>
-            <div className="year-block">
-              <span>🌐</span>
-              <span className="year-txt">2026</span>
-            </div>
+            <span className="year-txt">2026©</span>
+            <div className="sticker-blue">VENOM STUDIO</div>
           </div>
         </header>
 
-        {/* Massive Hero Title */}
-        <section className="hero-banner">
-          <h1 className="mega-title">STAR EYE</h1>
-        </section>
-
-        {/* Hero Split: Manifesto + R3F Venom 3D Logo + Lime Tape Card */}
-        <section className="hero-split">
-          <div className="hero-left">
-            <div className="lime-asterisk">✳</div>
-            <p className="manifesto-lead">
-              I EXECUTE BOLD TASKS THAT AUTOMATE, CREATE, AND CONTROL YOUR SYSTEM.
-            </p>
-            <div className="telemetry-box">
-              {sysInfo ? (
-                <>
-                  <div>Host: <strong>{sysInfo.hostname}</strong></div>
-                  <div>CPU: {sysInfo.cpuCores} cores</div>
-                  <div>RAM: {sysInfo.freeMemGb} / {sysInfo.totalMemGb} GB free</div>
-                  <div>Voice Lock: <strong>{sysInfo.voiceEnrolled ? 'ACTIVE' : 'NOT ENROLLED'}</strong></div>
-                </>
-              ) : (
-                <div>Start <code>node server.js</code> in STAR_EYE for PC telemetry.</div>
-              )}
+        {/* ACID BRUTAL Hero Split: Giant VENOM STUDIO (Left) + Lime Circle 3D Venom & Introduction Card (Right) */}
+        <section className="venom-hero-grid">
+          <div className="venom-hero-left">
+            <div className="venom-title-stack">
+              <div className="venom-title-white">VENOM</div>
+              <div className="venom-title-lime">STUDIO</div>
             </div>
 
-            <div>
-              <label className="mono-label">TARGET PC NODE</label>
+            <div className="venom-sub-row">
+              <span className="venom-port-txt">PORTFOLIO</span>
+              <span className="venom-arrow-badge">↗</span>
+              <span className="venom-status-pill">{voiceState}</span>
+            </div>
+
+            {/* Compact Telemetry & Node Selector inside Hero Left */}
+            <div className="venom-hero-meta">
+              <div className="telemetry-box">
+                {sysInfo ? (
+                  <>
+                    <div>Host: <strong>{sysInfo.hostname}</strong> // {sysInfo.cpuCores} Cores</div>
+                    <div>RAM: {sysInfo.freeMemGb} / {sysInfo.totalMemGb} GB free // Lock: <strong>{sysInfo.voiceEnrolled ? 'ACTIVE' : 'OPEN'}</strong></div>
+                  </>
+                ) : (
+                  <div>STAR EYE Workstation // Start <code>node server.js</code> for live PC telemetry.</div>
+                )}
+              </div>
               <select
                 className="brutal-select"
                 value={targetNode}
@@ -334,25 +330,37 @@ export default function App() {
                 ))}
               </select>
             </div>
-
-            <div className="stamp-blue">ADHI<br />ONLY</div>
           </div>
 
-          <div className="core-frame">
-            <HeroSection />
-            <div className="voice-state">{voiceState}</div>
-          </div>
-
-          <div className="hero-right-tape">
-            <div className="tape-card">
-              <div className="tape-crown">👑</div>
-              <div className="tape-words">
-                <span>VOICE</span>
-                <span>BLENDER</span>
-                <span>CONTROL</span>
+          <div className="venom-hero-right">
+            {/* Off-white Paper Panel with Bright Acid-Lime Circle behind Interactive 3D Venom */}
+            <div className="venom-stage-paper">
+              <div className="venom-lime-circle" />
+              <div className="venom-r3f-wrap">
+                <HeroSection />
               </div>
-              <div className="tape-underline" />
-              <div className="tape-sub">REACT THREE FIBER // VENOM SYMBIOTE CORE</div>
+              <div className="venom-id-strip">ID: ADHI/2026/05 — DRAG 360°</div>
+            </div>
+
+            {/* Off-white Brutalist INTRODUCTION Card */}
+            <div className="venom-intro-card">
+              <div className="intro-arrow">↘</div>
+              <div className="intro-head">INTRODUCTION</div>
+              <p className="intro-body">
+                I design bold 3D, motion &amp; AI experiences that cut through noise and deliver real impact.
+              </p>
+              <div className="intro-foot">
+                <ul className="intro-list">
+                  <li>BLENDER 3D</li>
+                  <li>AFTER EFFECTS</li>
+                  <li>CLAUDE AI</li>
+                  <li>STAR EYE AGENT</li>
+                </ul>
+                <div className="intro-glyphs">
+                  <span>🌐</span>
+                  <span className="intro-plus-box">+</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -442,13 +450,16 @@ export default function App() {
         {/* Footer */}
         <footer className="poster-footer">
           <div className="footer-cta">
-            <div className="cta-white">LET'S</div>
-            <div className="cta-lime">CONTROL</div>
-            <div className="cta-sub">EVERYTHING REAL.</div>
+            <div className="cta-white">LET'S CREATE <span className="cta-arrow-big">↗</span></div>
+            <div className="cta-lime">SOMETHING REAL.</div>
           </div>
 
           <div className="footer-controls">
-            <div className="mono-label" style={{ color: 'var(--lime)' }}>SECURITY &amp; AI CONTROLS</div>
+            <div className="mono-label" style={{ color: 'var(--lime)' }}>CONTACT // ADHI</div>
+            <div className="network-box">
+              <div>adhimilu@gmail.com</div>
+              <div>@venomstudio.adhi</div>
+            </div>
             <div className="ctrl-buttons">
               <button className="btn-outline" onClick={() => openModal('ai-brain', 'CONFIGURE AI BRAIN', 'Paste Gemini API Key or type "ollama:llama3.2" for local AI.')}>AI BRAIN</button>
               <button className="btn-outline" onClick={() => openModal('enroll', 'ENROLL ADHI VOICEPRINT', 'Speak for 2s and set a backup passphrase.')}>ENROLL VOICE</button>
@@ -459,22 +470,12 @@ export default function App() {
               }}>EMAIL OTP</button>
               <button className="btn-danger" onClick={() => sendCommand('lock pc')}>LOCK PC</button>
             </div>
-            <div className="network-box">
-              {networkUrls.length > 0 && (
-                <>
-                  <strong>Remote Access URLs:</strong><br />
-                  {networkUrls.map((u) => <div key={u}><code>{u}</code></div>)}
-                </>
-              )}
-            </div>
           </div>
 
-          <div className="footer-sticker">
-            <div className="sticker-paper">
-              <div className="sticker-brackets">[ ✳ ]</div>
-              <div className="sticker-caption">MAKE IT BOLD.<br />MAKE IT ADHI'S.</div>
-              <div className="barcode">||| || ||| | |||| |||</div>
-            </div>
+          <div className="work-together-card">
+            <div className="wt-arrow">↗</div>
+            <div className="wt-title">WORK<br />TOGETHER</div>
+            <div className="wt-stripes">///////////////</div>
           </div>
         </footer>
       </div>

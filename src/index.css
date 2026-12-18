@@ -1306,3 +1306,225 @@ html, body, #root {
   font-size: 2rem;
   line-height: 1;
 }
+
+/* --- VENOM STUDIO ACID BRUTAL HERO --- */
+.meta-globe {
+  font-size: 1.4rem;
+  color: var(--lime);
+}
+
+.venom-hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.95fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 980px) {
+  .venom-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.venom-hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.venom-title-stack {
+  font-family: 'Anton', Impact, sans-serif;
+  line-height: 0.84;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.venom-title-white {
+  font-size: clamp(5rem, 13.5vw, 11.5rem);
+  color: var(--white);
+}
+
+.venom-title-lime {
+  font-size: clamp(4.6rem, 12vw, 10rem);
+  color: var(--lime);
+}
+
+.venom-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.venom-port-txt {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--white);
+}
+
+.venom-arrow-badge {
+  background: var(--lime);
+  color: #0c0d0e;
+  font-weight: 900;
+  padding: 2px 8px;
+  font-size: 1.1rem;
+}
+
+.venom-status-pill {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--lime);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+}
+
+.venom-hero-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 480px;
+}
+
+.venom-hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.venom-stage-paper {
+  position: relative;
+  background: #e6e6e0;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid var(--border);
+}
+
+.venom-lime-circle {
+  position: absolute;
+  width: 245px;
+  height: 245px;
+  border-radius: 50%;
+  background: var(--lime);
+  z-index: 1;
+}
+
+.venom-r3f-wrap {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  z-index: 2;
+}
+
+.venom-r3f-wrap .r3f-stage {
+  height: 100%;
+}
+
+.venom-id-strip {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #0c0d0e;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  padding: 5px 12px;
+  z-index: 3;
+}
+
+.venom-intro-card {
+  background: #e6e6e0;
+  color: #0c0d0e;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 2px solid var(--border);
+}
+
+.intro-arrow {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.intro-head {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.intro-body {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #1f2124;
+}
+
+.intro-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 6px;
+}
+
+.intro-list {
+  list-style: none;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.intro-glyphs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.2rem;
+}
+
+.intro-plus-box {
+  background: var(--lime);
+  color: #0c0d0e;
+  padding: 0 6px;
+  font-weight: 900;
+}
+
+/* Footer Work Together Badge */
+.cta-arrow-big {
+  color: var(--white);
+  margin-left: 8px;
+}
+
+.work-together-card {
+  background: var(--lime);
+  color: #0c0d0e;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+  font-family: 'Anton', sans-serif;
+}
+
+.wt-arrow {
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.wt-title {
+  font-size: 2rem;
+  line-height: 0.95;
+}
+
+.wt-stripes {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
