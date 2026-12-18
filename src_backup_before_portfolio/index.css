@@ -1,0 +1,84 @@
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  background: #07080a;
+  color: #f2f2ed;
+  overflow: hidden;
+  font-family: 'Space Mono', monospace;
+}
+
+.hero-section {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: none;
+}
+
+.hero-overlay-top,
+.hero-overlay-bottom {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  padding: 24px 32px;
+}
+
+.hero-overlay-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  letter-spacing: 1.5px;
+}
+
+.hero-tag {
+  color: #9a9da6;
+}
+
+.hero-badge {
+  background: #1d35ff;
+  color: #f2f2ed;
+  padding: 6px 14px;
+  font-weight: 700;
+  transform: rotate(-2deg);
+}
+
+.hero-overlay-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-title {
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.9;
+  letter-spacing: 3px;
+  color: #f2f2ed;
+}
+
+.hero-sub {
+  font-size: 0.75rem;
+  color: #c8ff00;
+  letter-spacing: 1.2px;
+}
