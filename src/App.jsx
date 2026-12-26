@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import HeroSection from './components/HeroSection';
 import ProjectCarousel from './components/ProjectCarousel';
+import AppShowcase from './components/AppShowcase';
 import AdhiFaceStage from './components/AdhiFaceStage';
 import DinoLoader from './components/DinoLoader';
 
@@ -466,6 +467,9 @@ export default function App() {
 
         {/* Scroll-Down Curved Arc Project & Video Showcase */}
         <ProjectCarousel />
+
+        {/* Kaktus-Style Lime Phone App Showcase + Nikki 3D + Live WeekFit */}
+        <AppShowcase />
 
         {/* Footer */}
         <footer className="poster-footer">

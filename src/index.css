@@ -1813,3 +1813,278 @@ body.is-loading {
   .dino-bob, .dino-leg-a, .dino-leg-b { animation: none !important; }
   .reveal-step { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* --- KAKTUS-STYLE LIME PHONE + NIKKI + LIVE WEEKFIT SHOWCASE --- */
+.app-showcase-section {
+  background: #e6e6e0;
+  color: #0c0d0e;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-showcase-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 26px;
+  border-bottom: 1px solid rgba(12, 13, 14, 0.14);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.app-brand-mark {
+  font-size: 1rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.app-top-pills {
+  display: flex;
+  gap: 18px;
+  color: #4b4e57;
+}
+
+.app-live-badge {
+  background: var(--lime);
+  color: #0c0d0e;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #0c0d0e;
+}
+
+.app-showcase-stage {
+  position: relative;
+  min-height: 680px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #f4f4ee 0%, #dcdcd4 100%);
+}
+
+.app-bg-word {
+  position: absolute;
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: clamp(6rem, 21vw, 19rem);
+  letter-spacing: 6px;
+  color: #0c0d0e;
+  user-select: none;
+  pointer-events: none;
+  line-height: 0.9;
+  z-index: 1;
+}
+
+.app-float-badge {
+  position: absolute;
+  z-index: 5;
+  background: var(--lime);
+  color: #0c0d0e;
+  border: 2px solid #0c0d0e;
+  box-shadow: 4px 4px 0 #0c0d0e;
+  font-family: 'Space Mono', monospace;
+  font-weight: 900;
+  padding: 10px 14px;
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, scale 0.2s ease;
+  will-change: transform;
+}
+
+.app-float-badge:hover {
+  scale: 1.12;
+  box-shadow: 6px 6px 0 #0c0d0e;
+}
+
+.app-float-badge small {
+  font-size: 0.62rem;
+}
+
+.badge-tl { top: 18%; left: 16%; transform: rotate(-10deg); }
+.badge-bl { bottom: 20%; left: 22%; font-size: 1.8rem; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; }
+.badge-tr { top: 18%; right: 16%; transform: rotate(9deg); }
+.badge-br { bottom: 20%; right: 20%; font-size: 1.8rem; transform: rotate(-8deg); }
+
+@media (max-width: 780px) {
+  .app-float-badge { display: none; }
+}
+
+.phone-only-canvas-wrap {
+  position: relative;
+  z-index: 4;
+  width: min(96vw, 520px);
+  height: 660px;
+}
+
+.nikki-top-pill {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  background: rgba(12, 13, 14, 0.9);
+  color: var(--lime);
+  border: 1.5px solid var(--lime);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.phone-click-me-floating {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  padding: 13px 32px;
+  background: var(--lime);
+  color: #0c0d0e;
+  border: 2px solid #0c0d0e;
+  border-radius: 999px;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 4px 4px 0 #0c0d0e;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.phone-click-me-floating:hover {
+  transform: translateX(-50%) scale(1.06);
+}
+
+.weekfit-screen-overlay {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + 4px);
+  transform: translate(-50%, -50%);
+  z-index: 25;
+  width: 282px;
+  height: 560px;
+  background: #090a0d;
+  border-radius: 38px;
+  clip-path: inset(0 round 38px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: inset 0 0 0 2px #141619;
+}
+
+.nikki-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(circle at 50% 42%, #192012 0%, #090a0c 75%);
+  padding: 14px;
+}
+
+.nikki-screen-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--lime);
+  letter-spacing: 1px;
+}
+
+.nikki-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 10px var(--lime);
+}
+
+.nikki-3d-box {
+  flex: 1;
+  width: 100%;
+  min-height: 360px;
+}
+
+.nikki-screen-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+}
+
+.nikki-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--white);
+  letter-spacing: 1.5px;
+}
+
+.phone-click-me-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--lime);
+  color: #0c0d0e;
+  border: none;
+  border-radius: 999px;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(200, 255, 0, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.phone-click-me-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 10px 30px rgba(200, 255, 0, 0.55);
+}
+
+.weekfit-live-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0c0d0e;
+}
+
+.weekfit-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #141518;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--lime);
+}
+
+.weekfit-back-btn {
+  background: var(--lime);
+  color: #0c0d0e;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.weekfit-iframe {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+}
