@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -60,11 +60,22 @@ function StudioScene({ reducedMotion }) {
 
 export default function HeroSection() {
   const reducedMotion = usePrefersReducedMotion();
+  const stageRef = useRef(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <div className="r3f-stage">
+    <div className="r3f-stage" ref={stageRef}>
       <Canvas
-        dpr={[1, 2]}
+        frameloop={inView ? 'always' : 'demand'}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0, 5.4], fov: 42 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >

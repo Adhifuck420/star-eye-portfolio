@@ -86,7 +86,17 @@ useGLTF.preload('/models/nikki.glb');
 export default function AppShowcase() {
   const [appOpen, setAppOpen] = useState(false);
   const hoverRef = useRef({ nx: 0, ny: 0, active: false });
+  const stageRef = useRef(null);
+  const [inView, setInView] = useState(false);
   const [parallax, setParallax] = useState({ nx: 0, ny: 0 });
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   const handlePointerMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -138,8 +148,13 @@ export default function AppShowcase() {
         </div>
 
         {/* 3D Lime Phone Canvas ALWAYS stays mounted */}
-        <div className="phone-only-canvas-wrap">
-          <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 4.9], fov: 40 }} gl={{ alpha: true, antialias: true }}>
+        <div className="phone-only-canvas-wrap" ref={stageRef}>
+          <Canvas
+            frameloop={inView ? 'always' : 'demand'}
+            dpr={[1, 1.5]}
+            camera={{ position: [0, 0, 4.9], fov: 40 }}
+            gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+          >
             <ambientLight intensity={1.1} />
             <Environment files="/hdri/studio_dark.hdr" environmentIntensity={0.7} />
             <directionalLight position={[4, 5, 6]} intensity={2.8} color="#ffffff" />

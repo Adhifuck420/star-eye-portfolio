@@ -24,6 +24,7 @@ export default function AdhiFaceStage() {
 
     let particles = [];
     let rafId = null;
+    let isVisible = true;
     const mouse = { x: -9999, y: -9999, active: false };
 
     const img = new Image();
@@ -107,6 +108,10 @@ export default function AdhiFaceStage() {
     const ease = 0.14;
 
     const animate = () => {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       for (let i = 0; i < particles.length; i++) {
@@ -139,10 +144,19 @@ export default function AdhiFaceStage() {
       rafId = requestAnimationFrame(animate);
     };
 
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          isVisible = entry.isIntersecting;
+          if (isVisible && !rafId) rafId = requestAnimationFrame(animate);
+        }, { threshold: 0.05 })
+      : null;
+    if (io) io.observe(wrap);
+
     animate();
 
     return () => {
       cancelAnimationFrame(rafId);
+      io?.disconnect();
       window.removeEventListener('resize', buildParticles);
       wrap.removeEventListener('pointermove', onPointerMove);
       wrap.removeEventListener('pointerleave', onPointerLeave);

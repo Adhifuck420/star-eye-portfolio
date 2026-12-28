@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import HeroSection from './components/HeroSection';
-import ProjectCarousel from './components/ProjectCarousel';
-import AppShowcase from './components/AppShowcase';
 import AdhiFaceStage from './components/AdhiFaceStage';
 import DinoLoader from './components/DinoLoader';
+
+const ProjectCarousel = lazy(() => import('./components/ProjectCarousel'));
+const AppShowcase = lazy(() => import('./components/AppShowcase'));
 
 export default function App() {
   const [heroRevealed, setHeroRevealed] = useState(false);
@@ -466,10 +467,11 @@ export default function App() {
         </section>
 
         {/* Scroll-Down Curved Arc Project & Video Showcase */}
-        <ProjectCarousel />
-
-        {/* Kaktus-Style Lime Phone App Showcase + Nikki 3D + Live WeekFit */}
-        <AppShowcase />
+        {/* Below-the-fold 3D sections lazy-loaded for instant boot & 60fps */}
+        <Suspense fallback={null}>
+          <ProjectCarousel />
+          <AppShowcase />
+        </Suspense>
 
         {/* Footer */}
         <footer className="poster-footer">

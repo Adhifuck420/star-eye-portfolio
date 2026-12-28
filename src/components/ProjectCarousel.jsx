@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { ContactShadows, Environment, OrbitControls, useGLTF } from '@react-three/drei';
 
 const INITIAL_PROJECTS = [
   {
     id: 'clip1',
     num: '01',
-    title: 'SYMBIOTE 3D REEL',
-    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
+    title: 'SYMBIOTE 3D MOTION',
+    tag: 'BLENDER 3D // MORPH & LIGHTING',
+    desc: 'Organic 3D symbiote animation, studio specular shaders, and real-time web motion.',
     year: '2026',
     likes: 42,
     videoUrl: '/videos/clip 1.mp4'
@@ -13,8 +17,9 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip2',
     num: '02',
-    title: 'STAR EYE PIPELINE',
-    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
+    title: 'STAR EYE INTERFACE',
+    tag: 'BLENDER + AFTER EFFECTS // UI MOTION',
+    desc: 'Kinetic typography, smooth transitions, and AI-driven interactive motion graphics.',
     year: '2026',
     likes: 58,
     videoUrl: '/videos/clip 2.mp4'
@@ -22,8 +27,9 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip3',
     num: '03',
-    title: 'VFX MOTION STUDY',
-    tag: 'AFTER EFFECTS // BLENDER // CLAUDE',
+    title: 'VFX COMPOSITE REEL',
+    tag: 'AFTER EFFECTS // CLAUDE PIPELINE',
+    desc: 'High-contrast 3D compositing, camera tracking, and frame-accurate beat cuts.',
     year: '2026',
     likes: 74,
     videoUrl: '/videos/clip 3.mp4'
@@ -31,13 +37,230 @@ const INITIAL_PROJECTS = [
   {
     id: 'clip4',
     num: '04',
-    title: 'FINAL COMPOSITE',
-    tag: 'BLENDER // AFTER EFFECTS // CLAUDE',
+    title: 'FINAL SHOWREEL CUT',
+    tag: 'BLENDER // AFTER EFFECTS // 3D',
+    desc: 'End-to-end 3D render pipeline with dynamic camera motion and crisp monochrome grading.',
     year: '2026',
     likes: 61,
     videoUrl: '/videos/clip 4.mp4'
   }
 ];
+
+const PROCESS_STEPS = [
+  { icon: '❖', title: 'RESEARCH', desc: 'Understand the problem, audience, and context.' },
+  { icon: '✳', title: 'CONCEPT', desc: 'Explore directions. Sketch. Question. Refine.' },
+  { icon: '⚛', title: 'DESIGN', desc: 'Build visual systems with purpose and edge.' },
+  { icon: '🌐', title: 'DEVELOP', desc: 'Prototype, iterate, and bring 3D & AI to life.' },
+  { icon: '☀', title: 'DELIVER', desc: 'Polish every detail. Launch with impact.' }
+];
+
+const SKILLS_MATRIX = [
+  { name: '3D BLENDER', levels: [0, 0, 0, 1, 2, 2, 2, 0] },
+  { name: 'UI / UX DESIGN', levels: [0, 0, 1, 1, 2, 2, 0, 0] },
+  { name: 'MOTION & VFX', levels: [0, 0, 0, 2, 2, 2, 2, 0] },
+  { name: 'REACT + R3F', levels: [0, 0, 1, 2, 2, 2, 0, 0] },
+  { name: 'AI AUTOMATION', levels: [0, 0, 2, 2, 2, 2, 0, 0] },
+  { name: 'VIDEO EDITING', levels: [0, 0, 0, 2, 2, 2, 2, 0] }
+];
+
+function createToonGradient() {
+  const data = new Uint8Array([90, 175, 255]);
+  const tex = new THREE.DataTexture(data, 3, 1, THREE.RedFormat);
+  tex.minFilter = THREE.NearestFilter;
+  tex.magFilter = THREE.NearestFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function recolorTo2DArt(sourceTex, mode) {
+  if (!sourceTex || !sourceTex.image) return null;
+  const img = sourceTex.image;
+  const w = img.width || 256;
+  const h = img.height || 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
+    if (mode === 'keyboard') {
+      // Keyboard: Lime Green + Purple + Black (2D artist posterized)
+      if (lum < 0.38) {
+        d[i] = 16; d[i + 1] = 18; d[i + 2] = 22; // Black keys & legends
+      } else if (lum < 0.74) {
+        d[i] = 147; d[i + 1] = 51; d[i + 2] = 234; // Purple (#9333ea)
+      } else {
+        d[i] = 200; d[i + 1] = 255; d[i + 2] = 0; // Lime Green (#c8ff00)
+      }
+    } else {
+      // PC & Monitor: Crisp 2D Off-White + Black (no lime green)
+      if (lum < 0.42) {
+        d[i] = 16; d[i + 1] = 18; d[i + 2] = 22; // Black
+      } else {
+        d[i] = 242; d[i + 1] = 242; d[i + 2] = 237; // Off-White (#f2f2ed)
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  const out = new THREE.CanvasTexture(canvas);
+  out.colorSpace = THREE.SRGBColorSpace;
+  out.flipY = sourceTex.flipY;
+  out.needsUpdate = true;
+  return out;
+}
+
+function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
+  const { scene } = useGLTF('/models/pc9801.glb?v=2');
+  const pcGroup = useRef();
+  const videoTexRef = useRef(null);
+  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.2, 4.35), []);
+  const homeTarget = useMemo(() => new THREE.Vector3(0, 0, 0), []);
+
+  const { clonedScene, screenGeo } = useMemo(() => {
+    const clone = scene.clone(true);
+    const gradientMap = createToonGradient();
+    const outlineMat = new THREE.MeshBasicMaterial({
+      color: '#060708',
+      side: THREE.BackSide
+    });
+    const outlinesToAdd = [];
+
+    clone.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+
+      if (/monitor/i.test(obj.name) || /crt_screen/i.test(obj.material?.name || '')) return;
+
+      const isKeyboard = /9801U$|cable/i.test(obj.name);
+      const isFloppy = /^FD/i.test(obj.name);
+      const origMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      const origMap = origMat?.map || null;
+
+      let toonColor = isKeyboard ? '#9333ea' : isFloppy ? '#141518' : '#f2f2ed';
+      let recoloredMap = null;
+      if (origMap) {
+        recoloredMap = recolorTo2DArt(origMap, isKeyboard ? 'keyboard' : 'pc');
+        toonColor = '#ffffff';
+      }
+
+      obj.material = new THREE.MeshToonMaterial({
+        color: toonColor,
+        map: recoloredMap,
+        gradientMap,
+        side: THREE.DoubleSide
+      });
+
+      if (!isFloppy && !/cable/i.test(obj.name)) {
+        const outline = new THREE.Mesh(obj.geometry, outlineMat);
+        outline.scale.setScalar(1.015);
+        outlinesToAdd.push({ parent: obj, outline });
+      }
+    });
+
+    outlinesToAdd.forEach(({ parent, outline }) => parent.add(outline));
+
+    // Compute exact Monitor screen bounds for flush inset video plane
+    let bounds = { cx: 0, cy: 0.25, cz: 0.04, w: 0.82, h: 0.62 };
+    const mon = clone.getObjectByName('Monitor');
+    if (mon) {
+      const box = new THREE.Box3().setFromObject(mon);
+      const c = box.getCenter(new THREE.Vector3());
+      const s = box.getSize(new THREE.Vector3());
+      bounds = {
+        cx: c.x,
+        cy: c.y,
+        cz: box.max.z + 0.028,
+        w: s.x * 0.88,
+        h: s.y * 0.86
+      };
+    }
+    return { clonedScene: clone, screenGeo: bounds };
+  }, [scene]);
+
+  const [videoMat, setVideoMat] = useState(null);
+
+  // Create fresh VideoTexture inside useEffect (StrictMode-safe) for the inset CRT screen plane
+  useEffect(() => {
+    if (!videoEl) return;
+    const tex = new THREE.VideoTexture(videoEl);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    videoTexRef.current = tex;
+
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      toneMapped: false
+    });
+    setVideoMat(mat);
+
+    return () => {
+      videoTexRef.current = null;
+      setVideoMat(null);
+      mat.dispose();
+      tex.dispose();
+    };
+  }, [videoEl]);
+
+  useFrame((state, delta) => {
+    if (videoTexRef.current && videoEl && videoEl.readyState >= 2) {
+      videoTexRef.current.needsUpdate = true;
+    }
+
+    // When playing, automatically turn camera & OrbitControls back to the proper front viewing position
+    if (isPlaying && controlsRef?.current) {
+      const ctrl = controlsRef.current;
+      state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, homeCamPos.x, 5.5, delta);
+      state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, homeCamPos.y, 5.5, delta);
+      state.camera.position.z = THREE.MathUtils.damp(state.camera.position.z, homeCamPos.z, 5.5, delta);
+      ctrl.target.x = THREE.MathUtils.damp(ctrl.target.x, homeTarget.x, 5.5, delta);
+      ctrl.target.y = THREE.MathUtils.damp(ctrl.target.y, homeTarget.y, 5.5, delta);
+      ctrl.target.z = THREE.MathUtils.damp(ctrl.target.z, homeTarget.z, 5.5, delta);
+      ctrl.update();
+    }
+
+    if (!pcGroup.current) return;
+    const t = state.clock.elapsedTime;
+    const { nx, ny, active } = hoverRef.current;
+
+    // When playing: minimal steady motion + forward zoom; when paused: gentle idle + free user 360° orbit
+    const motionAmp = isPlaying ? 0.22 : 0.85;
+    const flowY = Math.sin(t * 0.75) * 0.08 * motionAmp;
+    const flowX = Math.cos(t * 0.6) * 0.02 * motionAmp;
+    const targetRotY = isPlaying
+      ? (active ? nx * 0.08 : 0) + flowY
+      : (active ? nx * 0.25 : 0) + flowY - 0.14;
+    const targetRotX = isPlaying
+      ? (active ? -ny * 0.05 : 0) + flowX + 0.02
+      : (active ? -ny * 0.14 : 0) + flowX + 0.08;
+    const targetPosY = Math.sin(t * 1.1) * 0.02 * motionAmp - 0.04;
+    const targetPosZ = isPlaying ? 0.42 : -0.18;
+
+    pcGroup.current.rotation.y = THREE.MathUtils.damp(pcGroup.current.rotation.y, targetRotY, 5.5, delta);
+    pcGroup.current.rotation.x = THREE.MathUtils.damp(pcGroup.current.rotation.x, targetRotX, 5.5, delta);
+    pcGroup.current.position.y = THREE.MathUtils.damp(pcGroup.current.position.y, targetPosY, 5.5, delta);
+    pcGroup.current.position.z = THREE.MathUtils.damp(pcGroup.current.position.z, targetPosZ, 4.5, delta);
+  });
+
+  return (
+    <group ref={pcGroup} scale={0.92} position={[0, -0.04, -0.18]}>
+      <primitive object={clonedScene} />
+      {videoMat && (
+        <mesh position={[screenGeo.cx, screenGeo.cy, screenGeo.cz]} material={videoMat}>
+          <planeGeometry args={[screenGeo.w, screenGeo.h]} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+useGLTF.preload('/models/pc9801.glb?v=2');
 
 function VideoCenterThumb({ videoUrl, alt }) {
   const [thumbSrc, setThumbSrc] = useState(null);
@@ -59,7 +282,7 @@ function VideoCenterThumb({ videoUrl, alt }) {
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         if (!cancelled) setThumbSrc(canvas.toDataURL('image/jpeg', 0.8));
       } catch {
-        // Fallback if frame capture fails
+        // Fallback
       } finally {
         video.src = '';
         video.load();
@@ -86,23 +309,6 @@ function VideoCenterThumb({ videoUrl, alt }) {
   return <img src={thumbSrc} alt={alt} className="acid-thumb-img" />;
 }
 
-const PROCESS_STEPS = [
-  { icon: '❖', title: 'RESEARCH', desc: 'Understand the problem, audience, and context.' },
-  { icon: '✳', title: 'CONCEPT', desc: 'Explore directions. Sketch. Question. Refine.' },
-  { icon: '⚛', title: 'DESIGN', desc: 'Build visual systems with purpose and edge.' },
-  { icon: '🌐', title: 'DEVELOP', desc: 'Prototype, iterate, and bring 3D & AI to life.' },
-  { icon: '☀', title: 'DELIVER', desc: 'Polish every detail. Launch with impact.' }
-];
-
-const SKILLS_MATRIX = [
-  { name: '3D BLENDER', levels: [0, 0, 0, 1, 2, 2, 2, 0] },
-  { name: 'UI / UX DESIGN', levels: [0, 0, 1, 1, 2, 2, 0, 0] },
-  { name: 'MOTION & VFX', levels: [0, 0, 0, 2, 2, 2, 2, 0] },
-  { name: 'REACT + R3F', levels: [0, 0, 1, 2, 2, 2, 0, 0] },
-  { name: 'AI AUTOMATION', levels: [0, 0, 2, 2, 2, 2, 0, 0] },
-  { name: 'VIDEO EDITING', levels: [0, 0, 0, 2, 2, 2, 2, 0] }
-];
-
 export default function ProjectCarousel() {
   const [projects, setProjects] = useState(() => {
     try {
@@ -118,37 +324,104 @@ export default function ProjectCarousel() {
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalPhase, setModalPhase] = useState('closed'); // 'closed' | 'opening' | 'open' | 'closing'
-  const [originOffset, setOriginOffset] = useState({ x: 0, y: 0 });
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
+  const [videoEl, setVideoEl] = useState(null);
 
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalPhase, setModalPhase] = useState('closed');
+  const [originOffset, setOriginOffset] = useState({ x: 0, y: 0 });
+
+  const hoverRef = useRef({ nx: 0, ny: 0, active: false });
+  const stageRef = useRef(null);
+  const [inView, setInView] = useState(true);
+  const controlsRef = useRef(null);
   const modalVideoRef = useRef(null);
   const fileInputRef = useRef(null);
   const uploadTargetId = useRef(null);
 
   const activeProject = projects[activeIndex];
 
-  const openCardModal = (idx, cardEl) => {
-    setActiveIndex(idx);
-    if (cardEl) {
-      const rect = cardEl.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2 - window.innerWidth / 2;
-      const cy = rect.top + rect.height / 2 - window.innerHeight / 2;
-      setOriginOffset({ x: cx, y: cy });
-    } else {
-      setOriginOffset({ x: 0, y: 0 });
-    }
+  // Run WebGL at full 60fps when visible; pause off-screen GPU work
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
+  // DOM-mounted hidden video element so Chromium decodes every frame for Three.js VideoTexture
+  useEffect(() => {
+    const vid = document.createElement('video');
+    vid.loop = true;
+    vid.muted = true;
+    vid.playsInline = true;
+    vid.preload = 'auto';
+    vid.style.cssText = 'position:fixed;left:0;bottom:0;width:16px;height:9px;opacity:0.005;pointer-events:none;z-index:0;';
+    document.body.appendChild(vid);
+    vid.src = encodeURI(INITIAL_PROJECTS[0].videoUrl);
+    vid.load();
+    vid.play().catch(() => {});
+    setVideoEl(vid);
+    return () => {
+      vid.pause();
+      vid.src = '';
+      vid.remove();
+    };
+  }, []);
+
+  // Load new video source when active project changes
+  useEffect(() => {
+    if (!videoEl) return;
+    videoEl.src = encodeURI(activeProject.videoUrl);
+    videoEl.muted = isMuted;
+    videoEl.load();
+    if (isPlaying) {
+      videoEl.play().catch(() => {});
+    }
+  }, [activeIndex, activeProject.videoUrl, videoEl]);
+
+  // Single source of truth for Play / Pause sync
+  useEffect(() => {
+    if (!videoEl) return;
+    if (isPlaying) {
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }, [isPlaying, videoEl]);
+
+  const selectProjectOnPC = (idx) => {
+    if (idx === activeIndex) {
+      setIsPlaying((prev) => !prev);
+    } else {
+      setActiveIndex(idx);
+      setIsPlaying(true);
+    }
+  };
+
+  const togglePCPlay = () => {
+    setIsPlaying((prev) => !prev);
+  };
+
+  const togglePCMute = () => {
+    if (!videoEl) return;
+    videoEl.muted = !videoEl.muted;
+    setIsMuted(videoEl.muted);
+  };
+
+  const openTheaterModal = (el) => {
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      setOriginOffset({
+        x: rect.left + rect.width / 2 - window.innerWidth / 2,
+        y: rect.top + rect.height / 2 - window.innerHeight / 2
+      });
+    }
     setModalOpen(true);
     setModalPhase('opening');
-    setIsPlaying(true);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setModalPhase('open');
-      });
-    });
+    requestAnimationFrame(() => requestAnimationFrame(() => setModalPhase('open')));
   };
 
   const closeCardModal = () => {
@@ -174,27 +447,6 @@ export default function ProjectCarousel() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [modalOpen, modalPhase]);
-
-  const togglePlay = (e) => {
-    e.stopPropagation();
-    const vid = modalVideoRef.current;
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-      setIsPlaying(true);
-    } else {
-      vid.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = (e) => {
-    e.stopPropagation();
-    const vid = modalVideoRef.current;
-    if (!vid) return;
-    vid.muted = !vid.muted;
-    setIsMuted(vid.muted);
-  };
 
   const toggleLike = (e, id) => {
     e.stopPropagation();
@@ -236,14 +488,8 @@ export default function ProjectCarousel() {
 
   const isCollapsed = modalPhase === 'opening' || modalPhase === 'closing';
   const modalBoxStyle = isCollapsed
-    ? {
-        transform: `translate(${originOffset.x}px, ${originOffset.y}px) scale(0.28)`,
-        opacity: 0
-      }
-    : {
-        transform: 'translate(0px, 0px) scale(1)',
-        opacity: 1
-      };
+    ? { transform: `translate(${originOffset.x}px, ${originOffset.y}px) scale(0.28)`, opacity: 0 }
+    : { transform: 'translate(0px, 0px) scale(1)', opacity: 1 };
 
   return (
     <section className="acid-projects-wrap">
@@ -255,67 +501,148 @@ export default function ProjectCarousel() {
         onChange={handleVideoFile}
       />
 
-      {/* Top Row: SELECTED PROJECTS (Left) + PROCESS NOTES (Right) */}
-      <div className="acid-main-grid">
-        {/* LEFT: SELECTED PROJECTS 01 - 04 */}
-        <div className="acid-selected-col">
-          <div className="acid-col-head">SELECTED PROJECTS</div>
-
-          <div className="acid-project-rows">
-            {projects.map((proj, idx) => (
-              <div
-                key={proj.id}
-                className="acid-proj-row"
-                onClick={(e) => openCardModal(idx, e.currentTarget)}
-              >
-                <div className="acid-num-block">
-                  <span className="acid-num">{proj.num}</span>
-                  <span className="acid-vbar">|||</span>
-                </div>
-
-                <div className="acid-proj-thumb">
-                  <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} />
-                  <div className="acid-thumb-tint" />
-                  <div className="acid-thumb-overlay">
-                    <span className="acid-thumb-play">▶</span>
-                    <span className="acid-thumb-label">PLAY {proj.num}</span>
-                  </div>
-                  <button
-                    className="arc-upload-pill"
-                    onClick={(e) => triggerVideoUpload(e, proj.id)}
-                  >
-                    + VIDEO
-                  </button>
-                </div>
-
-                <div className="acid-proj-info">
-                  <div>
-                    <div className="acid-proj-title">{proj.title}</div>
-                    <div className="acid-proj-meta">{proj.tag}</div>
-                    <div className="acid-proj-year">{proj.year}</div>
-                  </div>
-                  <div className="acid-proj-actions">
-                    <button
-                      className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
-                      onClick={(e) => toggleLike(e, proj.id)}
-                    >
-                      <span>{proj.liked ? '♥' : '♡'}</span>
-                      <span>{proj.likes}</span>
-                    </button>
-                    <span className="acid-arrow">↗</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="acid-archive-foot">
-            <span>CLICK ANY PROJECT TO WATCH IN THEATER</span>
-            <span>+</span>
-          </div>
+      {/* SELECTED PROJECTS: Left 3D PC-9801 Monitor | Right Smooth Project Cards */}
+      <div className="acid-pc-showcase">
+        <div className="acid-col-head lime-txt">
+          SELECTED PROJECTS // PC-9801UX 3D CRT STAGE
         </div>
 
-        {/* RIGHT: PROCESS NOTES */}
+        <div className="acid-pc-grid">
+          {/* LEFT: 3D PC-9801UX Model Playing Active Project Video on CRT Screen */}
+          <div
+            className="pc9801-stage-col"
+            onPointerMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              hoverRef.current = {
+                nx: ((e.clientX - r.left) / r.width) * 2 - 1,
+                ny: ((e.clientY - r.top) / r.height) * 2 - 1,
+                active: true
+              };
+            }}
+            onPointerLeave={() => {
+              hoverRef.current = { nx: 0, ny: 0, active: false };
+            }}
+          >
+            <div className="pc9801-canvas-box" ref={stageRef}>
+              <Canvas
+                shadows
+                frameloop={inView ? 'always' : 'demand'}
+                dpr={[1, 1.5]}
+                camera={{ position: [0, 0.2, 4.35], fov: 38 }}
+                gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+              >
+                <ambientLight intensity={0.85} />
+                <Environment files="/hdri/studio_dark.hdr" environmentIntensity={0.45} />
+                <directionalLight
+                  castShadow
+                  position={[4, 6, 5]}
+                  intensity={2.6}
+                  color="#ffffff"
+                  shadow-mapSize={[512, 512]}
+                />
+                <directionalLight position={[-4, 3, -3]} intensity={1.6} color="#9333ea" />
+                <Suspense fallback={null}>
+                  <PC9801MonitorScene videoEl={videoEl} isPlaying={isPlaying} hoverRef={hoverRef} controlsRef={controlsRef} />
+                  <ContactShadows
+                    frames={1}
+                    position={[0, -1.08, 0]}
+                    opacity={0.85}
+                    scale={6.5}
+                    blur={1.8}
+                    far={3}
+                    color="#000000"
+                  />
+                </Suspense>
+                <OrbitControls
+                  ref={controlsRef}
+                  enableZoom={false}
+                  enablePan={false}
+                  enableRotate={!isPlaying}
+                  enableDamping
+                  dampingFactor={0.08}
+                />
+              </Canvas>
+            </div>
+
+            <div className="pc9801-controls-bar">
+              <div className="pc9801-now-playing">
+                <span className="pc-pill-num">{activeProject.num}</span>
+                <span>{activeProject.title}</span>
+              </div>
+              <div className="pc9801-btns">
+                <button className="btn-primary" onClick={togglePCPlay}>
+                  {isPlaying ? '❚❚ PAUSE' : '▶ PLAY'}
+                </button>
+                <button className="btn-outline" onClick={togglePCMute}>
+                  {isMuted ? '🔇 SOUND' : '🔊 ON'}
+                </button>
+                <button
+                  className="btn-outline"
+                  onClick={(e) => openTheaterModal(e.currentTarget)}
+                >
+                  ⛶ EXPAND
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Smooth Project Cards (Lime Green + White + Black) */}
+          <div className="acid-project-rows">
+            {projects.map((proj, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <div
+                  key={proj.id}
+                  className={`acid-proj-row ${isActive ? 'is-active-proj' : ''}`}
+                  onClick={() => selectProjectOnPC(idx)}
+                >
+                  <div className="acid-num-block">
+                    <span className="acid-num">{proj.num}</span>
+                    <span className="acid-vbar">|||</span>
+                  </div>
+
+                  <div className="acid-proj-thumb">
+                    <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} />
+                    <div className="acid-thumb-tint" />
+                    <div className="acid-thumb-overlay">
+                      <span className="acid-thumb-play">{isActive && isPlaying ? '❚❚' : '▶'}</span>
+                      <span className="acid-thumb-label">{isActive ? 'ON PC-9801' : `PLAY ${proj.num}`}</span>
+                    </div>
+                    <button
+                      className="arc-upload-pill"
+                      onClick={(e) => triggerVideoUpload(e, proj.id)}
+                    >
+                      + VIDEO
+                    </button>
+                  </div>
+
+                  <div className="acid-proj-info">
+                    <div>
+                      <div className="acid-proj-title">{proj.title}</div>
+                      <div className="acid-proj-meta">{proj.tag}</div>
+                      <div className="acid-proj-desc">{proj.desc}</div>
+                      <div className="acid-proj-year">{proj.year}</div>
+                    </div>
+                    <div className="acid-proj-actions">
+                      <button
+                        className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
+                        onClick={(e) => toggleLike(e, proj.id)}
+                      >
+                        <span>{proj.liked ? '♥' : '♡'}</span>
+                        <span>{proj.likes}</span>
+                      </button>
+                      <span className="acid-arrow">↗</span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Process Notes + Skills Matrix + Quote & Tools */}
+      <div className="acid-main-grid">
         <div className="acid-process-col">
           <div className="acid-col-head lime-txt">PROCESS NOTES</div>
           <div className="acid-process-list">
@@ -330,10 +657,7 @@ export default function ProjectCarousel() {
             ))}
           </div>
         </div>
-      </div>
 
-      {/* Bottom Row: SKILLS MATRIX (Left) + QUOTE & TOOLS LIME CARD (Right) */}
-      <div className="acid-bottom-grid">
         <div className="acid-matrix-card">
           <div className="acid-col-head">SKILLS MATRIX</div>
           <div className="matrix-rows">
@@ -356,34 +680,34 @@ export default function ProjectCarousel() {
             <span>EXPERT</span>
           </div>
         </div>
+      </div>
 
-        <div className="acid-quote-tools">
-          <div className="acid-quote-box">
-            <div className="acid-quote-text">
-              “DESIGN IS<br />INTELLIGENCE<br />MADE VISIBLE.”
-            </div>
-            <div className="acid-quote-foot">
-              <span>🌐</span>
-              <span>+</span>
-            </div>
+      <div className="acid-quote-tools">
+        <div className="acid-quote-box">
+          <div className="acid-quote-text">
+            “DESIGN IS<br />INTELLIGENCE<br />MADE VISIBLE.”
           </div>
+          <div className="acid-quote-foot">
+            <span>🌐</span>
+            <span>+</span>
+          </div>
+        </div>
 
-          <div className="acid-tools-box">
-            <div className="acid-tools-head">TOOLS</div>
-            <ul className="acid-tools-list">
-              <li>BLENDER 3D</li>
-              <li>AFTER EFFECTS</li>
-              <li>CLAUDE AI</li>
-              <li>REACT THREE FIBER</li>
-              <li>PREMIERE PRO</li>
-              <li>STAR EYE AI</li>
-            </ul>
-            <div className="acid-tools-star">✳</div>
-          </div>
+        <div className="acid-tools-box">
+          <div className="acid-tools-head">TOOLS</div>
+          <ul className="acid-tools-list">
+            <li>BLENDER 3D</li>
+            <li>AFTER EFFECTS</li>
+            <li>CLAUDE AI</li>
+            <li>REACT THREE FIBER</li>
+            <li>PREMIERE PRO</li>
+            <li>STAR EYE AI</li>
+          </ul>
+          <div className="acid-tools-star">✳</div>
         </div>
       </div>
 
-      {/* Smooth Expand & Reverse-Close Non-Downloadable Center Video Modal */}
+      {/* Expandable Non-Downloadable Theater Modal */}
       {modalOpen && (
         <div
           className={`vid-modal-backdrop ${isCollapsed ? 'is-hidden' : ''}`}
@@ -414,22 +738,30 @@ export default function ProjectCarousel() {
               disablePictureInPicture
               controlsList="nodownload noplaybackrate"
               onContextMenu={(e) => e.preventDefault()}
-              onClick={togglePlay}
+              onClick={togglePCPlay}
               className="vid-modal-video"
             />
 
             <div className="vid-center-controls">
               <button
                 className="vid-ux-btn vid-play-btn"
-                onClick={togglePlay}
-                title={isPlaying ? 'Pause' : 'Play'}
+                onClick={() => {
+                  const v = modalVideoRef.current;
+                  if (!v) return;
+                  if (v.paused) { v.play().catch(() => {}); setIsPlaying(true); }
+                  else { v.pause(); setIsPlaying(false); }
+                }}
               >
                 {isPlaying ? '❚❚' : '▶'}
               </button>
               <button
                 className="vid-ux-btn vid-speaker-btn"
-                onClick={toggleMute}
-                title={isMuted ? 'Unmute Sound' : 'Mute Sound'}
+                onClick={() => {
+                  const v = modalVideoRef.current;
+                  if (!v) return;
+                  v.muted = !v.muted;
+                  setIsMuted(v.muted);
+                }}
               >
                 {isMuted ? '🔇' : '🔊'}
               </button>

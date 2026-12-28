@@ -16,6 +16,7 @@
 html, body, #root {
   width: 100%;
   min-height: 100%;
+  scroll-behavior: smooth;
   background-color: var(--bg);
   background-image:
     radial-gradient(circle at 80% 25%, rgba(200, 255, 0, 0.08), transparent 40%),
@@ -23,6 +24,16 @@ html, body, #root {
   color: var(--white);
   font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
   overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .noise-overlay {
@@ -358,9 +369,9 @@ html, body, #root {
 }
 
 .arc-like-btn.liked {
-  background: rgba(255, 59, 92, 0.18);
-  border-color: var(--danger);
-  color: #ff6b84;
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #0c0d0e;
 }
 
 .arc-bottom-controls {
@@ -864,8 +875,9 @@ html, body, #root {
 }
 
 .vid-close-x:hover {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #08090b;
   transform: rotate(90deg);
 }
 
@@ -909,8 +921,8 @@ html, body, #root {
 }
 
 .vid-speaker-btn {
-  background: #1d35ff;
-  color: var(--white);
+  background: #f2f2ed;
+  color: #08090b;
 }
 
 .vid-modal-caption {
@@ -934,16 +946,99 @@ html, body, #root {
   font-size: 0.65rem;
 }
 
-/* --- ACID BRUTAL Project Page Layout (Selected Projects + Process Notes + Skills Matrix + Tools) --- */
+/* --- ACID BRUTAL Project Page Layout (Left 3D PC-9801 + Right Project Cards) --- */
 .acid-projects-wrap {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
+.acid-pc-showcase {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.acid-pc-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.25fr;
+  gap: 20px;
+  align-items: stretch;
+}
+
+@media (max-width: 1080px) {
+  .acid-pc-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pc9801-stage-col {
+  background: radial-gradient(circle at 50% 65%, #30343d 0%, #17191e 55%, #0c0d0e 100%);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  min-height: 540px;
+}
+
+.pc9801-canvas-box {
+  flex: 1;
+  width: 100%;
+  min-height: 410px;
+  cursor: grab;
+}
+
+.pc9801-canvas-box:active {
+  cursor: grabbing;
+}
+
+.pc9801-controls-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #0c0d0e;
+  border-top: 1px solid var(--border);
+}
+
+.pc9801-now-playing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.pc-pill-num {
+  background: var(--lime);
+  color: #0c0d0e;
+  padding: 2px 8px;
+  font-weight: 900;
+}
+
+.pc9801-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acid-proj-row.is-active-proj {
+  background: rgba(200, 255, 0, 0.08);
+  border-color: var(--lime);
+}
+
 .acid-main-grid {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
 
@@ -988,14 +1083,20 @@ html, body, #root {
   grid-template-columns: 95px 240px 1fr;
   gap: 16px;
   align-items: center;
-  padding: 14px 8px;
+  padding: 16px 12px;
+  border: 1px solid transparent;
   border-bottom: 1px solid var(--border);
+  border-radius: 14px;
   cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, border-color 0.35s ease, box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .acid-proj-row:hover {
-  background: rgba(200, 255, 0, 0.05);
+  background: rgba(200, 255, 0, 0.06);
+  border-color: var(--lime);
+  transform: translateX(8px);
+  box-shadow: -4px 6px 0 var(--lime);
 }
 
 @media (max-width: 720px) {
@@ -1108,15 +1209,24 @@ html, body, #root {
 .acid-proj-meta {
   font-family: 'Space Mono', monospace;
   font-size: 0.7rem;
-  color: var(--muted);
+  color: var(--lime);
   margin-top: 2px;
+}
+
+.acid-proj-desc {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.35;
 }
 
 .acid-proj-year {
   font-family: 'Space Mono', monospace;
-  font-size: 0.7rem;
-  color: var(--lime);
-  margin-top: 2px;
+  font-size: 0.68rem;
+  color: var(--white);
+  opacity: 0.7;
+  margin-top: 4px;
 }
 
 .acid-proj-actions {
@@ -1403,7 +1513,7 @@ html, body, #root {
 
 .venom-stage-paper {
   position: relative;
-  background: #e6e6e0;
+  background: radial-gradient(circle at center, #1e2026 0%, #141518 65%, #0e0f12 100%);
   min-height: 320px;
   display: flex;
   align-items: center;
@@ -1493,7 +1603,9 @@ html, body, #root {
   width: 245px;
   height: 245px;
   border-radius: 50%;
-  background: var(--lime);
+  background: radial-gradient(circle, rgba(200, 255, 0, 0.28) 0%, rgba(200, 255, 0, 0.14) 65%, rgba(200, 255, 0, 0.04) 100%);
+  border: 1px solid rgba(200, 255, 0, 0.3);
+  box-shadow: 0 0 38px rgba(200, 255, 0, 0.14);
   z-index: 1;
 }
 
