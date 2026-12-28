@@ -185,7 +185,7 @@ export default function AppShowcase() {
                 </button>
               </div>
               <iframe
-                src="http://localhost:5174"
+                src="/weekfit/index.html"
                 title="WeekFit Live App"
                 className="weekfit-iframe"
               />
