@@ -3150,3 +3150,16 @@ body.is-loading {
     justify-content: center;
   }
 }
+
+
+/* Cinematic Background Watermark Transition (prevents text merge on app open) */
+.app-bg-word {
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.app-showcase-stage.is-app-open .app-bg-word {
+  opacity: 0.055;
+  transform: translate3d(-4vw, -175px, 0) scale(0.78);
+}
