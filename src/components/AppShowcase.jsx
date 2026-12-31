@@ -36,6 +36,7 @@ function easeInOutCubic(t) {
 function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
   const { scene } = useGLTF('/models/phone_lime.glb?v=3');
   const phoneGroup = useRef();
+  const baseRotXRef = useRef(0);
   const flipAnimRef = useRef({ from: 0, to: 0, current: 0, progress: 1 });
   const prevOpenRef = useRef(appOpen);
 
@@ -96,7 +97,8 @@ function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
     const targetPosY = appOpen ? 0 : Math.sin(t * 1.45) * 0.07;
 
     phoneGroup.current.rotation.y = THREE.MathUtils.damp(phoneGroup.current.rotation.y, baseRotY, 7, delta);
-    phoneGroup.current.rotation.x = THREE.MathUtils.damp(phoneGroup.current.rotation.x, baseRotX, 7, delta) + anim.current;
+    baseRotXRef.current = THREE.MathUtils.damp(baseRotXRef.current, baseRotX, 7, delta);
+    phoneGroup.current.rotation.x = baseRotXRef.current + anim.current;
     phoneGroup.current.rotation.z = THREE.MathUtils.damp(phoneGroup.current.rotation.z, targetRotZ, 7, delta);
     phoneGroup.current.position.y = THREE.MathUtils.damp(phoneGroup.current.position.y, targetPosY, 6, delta);
     phoneGroup.current.position.z = THREE.MathUtils.damp(phoneGroup.current.position.z, flipArcZ, 7, delta);
