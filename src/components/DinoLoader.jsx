@@ -181,7 +181,7 @@ export default function DinoLoader({ onComplete }) {
         </svg>
       </div>
 
-      <div className="dino-caption">LOADING STAR EYE ENGINE // AUTO-RUNNER ACTIVE</div>
+      <div className="dino-caption">LOADING ADHI PORTFOLIO // AUTO-RUNNER ACTIVE</div>
     </div>
   );
 }
