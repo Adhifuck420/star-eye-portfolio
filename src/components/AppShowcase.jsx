@@ -33,7 +33,7 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, hoverRef }) {
+function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
   const { scene } = useGLTF('/models/phone_lime.glb?v=3');
   const phoneGroup = useRef();
   const baseRotXRef = useRef(0);
@@ -54,14 +54,18 @@ function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, h
     }
   }, [appOpen]);
 
-  const { normalizedPhone, frontZ } = useMemo(() => {
+  const { normalizedPhone, frontZ, screenBounds } = useMemo(() => {
     const clone = scene.clone(true);
+    let screenMesh = null;
     clone.traverse((obj) => {
       if (obj.isMesh && obj.material) {
         const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
         mats.forEach((m) => {
           m.side = THREE.DoubleSide;
           m.needsUpdate = true;
+          if (/screen/i.test(m.name || '')) {
+            screenMesh = obj;
+          }
         });
       }
     });
@@ -73,8 +77,30 @@ function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, h
     const s = 3.2 / maxDim;
     clone.scale.setScalar(s);
     clone.position.set(-center.x * s, -center.y * s, -center.z * s);
+    clone.updateMatrixWorld(true);
+
     const fz = (box.max.z - center.z) * s + 0.015;
-    return { normalizedPhone: clone, frontZ: fz };
+    let sb = { cx: 0, cy: 0, w: 1.38, h: 2.86, z: fz, domW: 280, domH: 580, distFactor: 1.97 };
+    if (screenMesh) {
+      const sBox = new THREE.Box3().setFromObject(screenMesh);
+      const sCenter = sBox.getCenter(new THREE.Vector3());
+      const sSize = sBox.getSize(new THREE.Vector3());
+      // Exact 1:1 mapping: worldSize = domSize * (distanceFactor / 400)
+      const domW = 280;
+      const domH = Math.round((sSize.y / sSize.x) * domW);
+      const distFactor = (sSize.x * 400) / domW;
+      sb = {
+        cx: sCenter.x,
+        cy: sCenter.y,
+        w: sSize.x,
+        h: sSize.y,
+        z: sBox.max.z + 0.005,
+        domW,
+        domH,
+        distFactor
+      };
+    }
+    return { normalizedPhone: clone, frontZ: fz, screenBounds: sb };
   }, [scene]);
 
   useFrame((state, delta) => {
@@ -108,14 +134,17 @@ function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, h
     <group ref={phoneGroup} scale={1.03}>
       <primitive object={normalizedPhone} />
       {!screenActive && <NikkiAnimatedModel />}
-      {screenActive && isFlipping && (
+      {screenActive && (
         <Html
           transform
-          distanceFactor={2.02}
-          position={[0, 0, frontZ]}
+          distanceFactor={screenBounds.distFactor}
+          position={[screenBounds.cx, screenBounds.cy, screenBounds.z]}
           zIndexRange={[30, 10]}
         >
-          <div className={`weekfit-screen-overlay is-3d-child ${appOpen ? 'is-visible' : 'is-fading'}`}>
+          <div
+            className={`weekfit-screen-overlay is-3d-child ${appOpen ? 'is-visible' : 'is-fading'}`}
+            style={{ width: `${screenBounds.domW}px`, height: `${screenBounds.domH}px` }}
+          >
             <div className="weekfit-bar">
               <span>WEEKFIT // LIVE</span>
               <button type="button" className="weekfit-back-btn" onClick={onCloseApp}>
@@ -163,25 +192,17 @@ const WEEKFIT_DETAILS = [
 export default function AppShowcase() {
   const [appOpen, setAppOpen] = useState(false);
   const [screenActive, setScreenActive] = useState(false);
-  const [isFlipping, setIsFlipping] = useState(false);
   const hoverRef = useRef({ nx: 0, ny: 0, active: false });
   const stageRef = useRef(null);
   const stageWrapRef = useRef(null);
   const [inView, setInView] = useState(false);
 
-  // Swap phone screen mid-backflip (at ~500ms) and switch to crisp HD layer once settled (at ~1060ms)
+  // Swap phone screen mid-backflip (at ~500ms) for seamless Hollywood reveal/close
   useEffect(() => {
-    setIsFlipping(true);
     const swapTimer = setTimeout(() => {
       setScreenActive(appOpen);
     }, appOpen ? 500 : 420);
-    const settleTimer = setTimeout(() => {
-      setIsFlipping(false);
-    }, 1060);
-    return () => {
-      clearTimeout(swapTimer);
-      clearTimeout(settleTimer);
-    };
+    return () => clearTimeout(swapTimer);
   }, [appOpen]);
 
   useEffect(() => {
@@ -267,28 +288,11 @@ export default function AppShowcase() {
               <InteractiveLimePhone
                 appOpen={appOpen}
                 screenActive={screenActive}
-                isFlipping={isFlipping}
                 onCloseApp={() => setAppOpen(false)}
                 hoverRef={hoverRef}
               />
             </Suspense>
           </Canvas>
-
-          {screenActive && !isFlipping && (
-            <div className={`weekfit-screen-overlay is-hd-settled ${appOpen ? 'is-visible' : 'is-fading'}`}>
-              <div className="weekfit-bar">
-                <span>WEEKFIT // LIVE</span>
-                <button type="button" className="weekfit-back-btn" onClick={() => setAppOpen(false)}>
-                  ✕ BACK
-                </button>
-              </div>
-              <iframe
-                src="/weekfit/index.html"
-                title="WeekFit Live App"
-                className="weekfit-iframe"
-              />
-            </div>
-          )}
 
           {!screenActive && (
             <>

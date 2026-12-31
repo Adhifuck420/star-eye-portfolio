@@ -1603,10 +1603,11 @@ body::-webkit-scrollbar,
   width: 245px;
   height: 245px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(200, 255, 0, 0.28) 0%, rgba(200, 255, 0, 0.14) 65%, rgba(200, 255, 0, 0.04) 100%);
-  border: 1px solid rgba(200, 255, 0, 0.3);
-  box-shadow: 0 0 38px rgba(200, 255, 0, 0.14);
+  background: radial-gradient(circle, rgba(200, 255, 0, 0.24) 0%, rgba(200, 255, 0, 0.1) 52%, rgba(200, 255, 0, 0) 76%);
+  border: none;
+  box-shadow: none;
   z-index: 1;
+  pointer-events: none;
 }
 
 .venom-r3f-wrap {
@@ -2829,13 +2830,13 @@ body.is-loading {
   top: auto;
   left: auto;
   transform: none;
-  width: 268px;
-  height: 544px;
-  border-radius: 34px;
-  clip-path: inset(0 round 34px);
+  border-radius: 40px;
+  clip-path: inset(0 round 40px);
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   pointer-events: auto;
+  box-shadow: inset 0 0 0 2px #090a0d;
 }
 
 
@@ -3202,9 +3203,10 @@ body.is-loading {
   left: 50%;
   width: 268px;
   height: 544px;
-  border-radius: 34px;
-  clip-path: inset(0 round 34px);
+  border-radius: 42px;
+  clip-path: inset(0 round 42px);
   animation: none;
+  box-shadow: inset 0 0 0 2px #090a0d, 0 0 0 1px rgba(0, 0, 0, 0.5);
   transform: translate(-50%, -50%) perspective(900px) rotateY(calc(var(--px, 0) * 2.2deg)) rotateX(calc(var(--py, 0) * -1.8deg));
   transition: transform 0.12s ease-out;
 }
