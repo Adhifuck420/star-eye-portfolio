@@ -40,6 +40,9 @@ export default function AdhiFaceStage({ revealed = true }) {
     let particles = [];
     let shards = [];
     let cutoutCanvas = null;
+    let bgSettled = false;
+    let lastW = 0;
+    let lastH = 0;
     let rafId = null;
     let isVisible = true;
     const mouse = { x: -9999, y: -9999, active: false };
@@ -99,9 +102,12 @@ export default function AdhiFaceStage({ revealed = true }) {
       return list;
     };
 
-    const buildParticles = () => {
+    const buildParticles = (force = false) => {
       width = wrap.clientWidth || 400;
       height = wrap.clientHeight || 460;
+      if (!force && width === lastW && height === lastH && particles.length > 0) return;
+      lastW = width;
+      lastH = height;
 
       [bgCanvas, canvas].forEach((c) => {
         c.width = width * dpr;
@@ -172,9 +178,11 @@ export default function AdhiFaceStage({ revealed = true }) {
       offCtx.putImageData(imgFrame, 0, 0);
       cutoutCanvas = off;
       shards = buildShards(width, height, off);
+      bgSettled = false; // Force redraw after resize / fullscreen toggle
 
       const nextParticles = [];
       const gap = 3; // Crisp 3px particle grid over the face
+      const alreadyAssembled = revealedRef.current && assembleStartRef.current !== null && (performance.now() - assembleStartRef.current >= 1500);
 
       for (let y = 0; y < height; y += gap) {
         for (let x = 0; x < width; x += gap) {
@@ -195,8 +203,8 @@ export default function AdhiFaceStage({ revealed = true }) {
               sx,
               sy,
               phase: x * 0.035 + y * 0.025,
-              x: x + sx,
-              y: y + sy,
+              x: alreadyAssembled ? x : x + sx,
+              y: alreadyAssembled ? y : y + sy,
               vx: 0,
               vy: 0,
               size: 1.3 + darkness * 1.6,
@@ -210,8 +218,10 @@ export default function AdhiFaceStage({ revealed = true }) {
       setLoaded(true);
     };
 
-    img.onload = buildParticles;
-    window.addEventListener('resize', buildParticles);
+    const onResize = () => buildParticles(false);
+    img.onload = () => buildParticles(true);
+    if (img.complete && img.naturalWidth) buildParticles(true);
+    window.addEventListener('resize', onResize);
 
     const onPointerMove = (e) => {
       const rect = canvas.getBoundingClientRect();
@@ -232,8 +242,6 @@ export default function AdhiFaceStage({ revealed = true }) {
     const radius = 55;
     const friction = 0.78;
     const ease = 0.14;
-
-    let bgSettled = false;
 
     const animate = (now = performance.now()) => {
       if (!isVisible) {
@@ -349,7 +357,7 @@ export default function AdhiFaceStage({ revealed = true }) {
     return () => {
       cancelAnimationFrame(rafId);
       io?.disconnect();
-      window.removeEventListener('resize', buildParticles);
+      window.removeEventListener('resize', onResize);
       wrap.removeEventListener('pointermove', onPointerMove);
       wrap.removeEventListener('pointerleave', onPointerLeave);
     };

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import HeroSection from './components/HeroSection';
 import AdhiFaceStage from './components/AdhiFaceStage';
 import DinoLoader from './components/DinoLoader';
+import MascotFavicon from './components/MascotFavicon';
 
 const ProjectCarousel = lazy(() => import('./components/ProjectCarousel'));
 const AppShowcase = lazy(() => import('./components/AppShowcase'));
@@ -40,6 +41,7 @@ export default function App() {
 
   return (
     <>
+      <MascotFavicon />
       <DinoLoader key={loaderKey} onComplete={() => setHeroRevealed(true)} />
       <div className={`poster-shell ${heroRevealed ? 'is-revealed' : 'is-pre-reveal'}`}>
         {/* Scattered Die-Cut PNG Stickers */}
@@ -137,17 +139,69 @@ export default function App() {
               <div className="venom-id-strip">ID: ADHI/2026/05 — DRAG 360°</div>
             </div>
 
-            {/* Right Side: I KNOW WELL (No Card, Big White Bold w/ Shadows + Lime Pixel Content) */}
+            {/* Right Side: WHAT I CRAFT (No Card, Handwritten Script matching Manifesto) */}
             <div className="i-know-well-block">
-              <h2 className="i-know-well-title">I KNOW WELL</h2>
+              <h2 className="i-know-well-title">WHAT I CRAFT</h2>
               <p className="i-know-well-body">
-                I craft bold 3D models, interactive web experiences, and high-impact motion reels blending Blender, After Effects, and code.
+                I build bold 3D worlds, interactive web apps &amp;{' '}
+                <span className="hand-circle-wrap">
+                  motion reels
+                  <svg className="hand-oval-svg" viewBox="0 0 180 54" fill="none" aria-hidden="true">
+                    <ellipse cx="90" cy="27" rx="82" ry="20" stroke="#a3e635" strokeWidth="2.4" strokeLinecap="round" />
+                  </svg>
+                </span>{' '}
+                in Blender, After Effects &amp; code.
               </p>
               <ul className="i-know-well-list">
-                <li>★ BLENDER 3D</li>
-                <li>★ AFTER EFFECTS</li>
-                <li>★ REACT THREE FIBER</li>
-                <li>★ MOBILE &amp; WEB APPS</li>
+                <li style={{ '--p': 0 }}>
+                  <svg className="px-icon" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+                    <rect x="5" y="2" width="6" height="2" fill="#c8ff00" />
+                    <rect x="3" y="4" width="2" height="2" fill="#c8ff00" />
+                    <rect x="11" y="4" width="2" height="2" fill="#c8ff00" />
+                    <rect x="3" y="6" width="10" height="2" fill="#a3e635" />
+                    <rect x="3" y="8" width="2" height="4" fill="#c8ff00" />
+                    <rect x="7" y="8" width="2" height="6" fill="#ffffff" />
+                    <rect x="11" y="8" width="2" height="4" fill="#a3e635" />
+                    <rect x="5" y="12" width="6" height="2" fill="#c8ff00" />
+                  </svg>
+                  <span>Blender 3D</span>
+                </li>
+                <li style={{ '--p': 1 }}>
+                  <svg className="px-icon" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10" fill="none" />
+                    <rect x="2" y="3" width="12" height="2" fill="#c8ff00" />
+                    <rect x="2" y="11" width="12" height="2" fill="#c8ff00" />
+                    <rect x="2" y="5" width="2" height="6" fill="#a3e635" />
+                    <rect x="12" y="5" width="2" height="6" fill="#a3e635" />
+                    <rect x="6" y="6" width="4" height="4" fill="#ffffff" />
+                  </svg>
+                  <span>After Effects</span>
+                </li>
+                <li style={{ '--p': 2 }}>
+                  <svg className="px-icon" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+                    <rect x="7" y="2" width="2" height="2" fill="#c8ff00" />
+                    <rect x="7" y="12" width="2" height="2" fill="#c8ff00" />
+                    <rect x="2" y="7" width="2" height="2" fill="#a3e635" />
+                    <rect x="12" y="7" width="2" height="2" fill="#a3e635" />
+                    <rect x="4" y="4" width="2" height="2" fill="#c8ff00" />
+                    <rect x="10" y="4" width="2" height="2" fill="#c8ff00" />
+                    <rect x="4" y="10" width="2" height="2" fill="#c8ff00" />
+                    <rect x="10" y="10" width="2" height="2" fill="#c8ff00" />
+                    <rect x="6" y="6" width="4" height="4" fill="#ffffff" />
+                  </svg>
+                  <span>React Three Fiber</span>
+                </li>
+                <li style={{ '--p': 3 }}>
+                  <svg className="px-icon" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+                    <rect x="4" y="1" width="8" height="2" fill="#c8ff00" />
+                    <rect x="4" y="13" width="8" height="2" fill="#c8ff00" />
+                    <rect x="4" y="3" width="2" height="10" fill="#a3e635" />
+                    <rect x="10" y="3" width="2" height="10" fill="#a3e635" />
+                    <rect x="6" y="4" width="4" height="6" fill="#0c0d0e" />
+                    <rect x="7" y="11" width="2" height="1" fill="#ffffff" />
+                  </svg>
+                  <span>Mobile &amp; Web Apps</span>
+                </li>
               </ul>
             </div>
           </div>
@@ -194,6 +248,26 @@ export default function App() {
               </a>
               <span className="torn-meta-tag">WARP // 2026 EDITION</span>
             </div>
+            </div>
+
+            {/* Bottom-Right Corner: Looping Glowing Pixel Logo Badge */}
+            <div className="hero-pixel-corner" aria-hidden="true">
+              <svg className="px-corner-logo" viewBox="0 0 16 16" shapeRendering="crispEdges">
+                <rect x="6" y="1" width="4" height="2" fill="#c8ff00" />
+                <rect x="4" y="3" width="2" height="2" fill="#c8ff00" />
+                <rect x="10" y="3" width="2" height="2" fill="#c8ff00" />
+                <rect x="2" y="5" width="12" height="6" fill="#141619" />
+                <rect x="2" y="5" width="2" height="6" fill="#a3e635" />
+                <rect x="12" y="5" width="2" height="6" fill="#a3e635" />
+                <rect x="6" y="6" width="4" height="4" fill="#c8ff00" />
+                <rect x="7" y="7" width="2" height="2" fill="#0c0d0e" />
+                <rect x="4" y="11" width="8" height="2" fill="#c8ff00" />
+                <rect x="6" y="13" width="4" height="2" fill="#a3e635" />
+              </svg>
+              <div className="px-corner-txt">
+                <span>PIXEL // 3D</span>
+                <small>LIVE LOOP</small>
+              </div>
             </div>
           </div>
         </section>

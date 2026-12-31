@@ -3382,3 +3382,133 @@ body.is-loading {
     max-width: 820px;
   }
 }
+
+
+/* 3D Animated Mascot Icon in Top Header + Visible Face Backdrop */
+.meta-mascot-3d {
+  width: 64px;
+  height: 54px;
+  cursor: pointer;
+}
+
+.is-revealed .venom-hero-mid.reveal-5 {
+  transition-delay: 80ms;
+}
+
+.adhi-face-stage {
+  background: radial-gradient(ellipse 56% 68% at 50% 48%, rgba(244, 241, 230, 0.34) 0%, rgba(200, 255, 0, 0.09) 48%, transparent 76%);
+}
+
+
+/* Match WHAT I CRAFT right-side block to Reenie Beanie handwritten manifesto font */
+.i-know-well-body {
+  font-family: 'Reenie Beanie', cursive;
+  font-size: clamp(1.55rem, 2.25vw, 2.1rem);
+  line-height: 1.2;
+  color: #f4f1e6;
+  margin: 0 0 10px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.8);
+}
+
+.i-know-well-list {
+  font-family: 'Reenie Beanie', cursive;
+  font-size: clamp(1.35rem, 1.85vw, 1.7rem);
+  line-height: 1.15;
+  color: #c8ff00;
+  gap: 4px 14px;
+}
+
+
+/* Pixel-Art Content Icons + Continuous Glow Loop (No Stars) */
+.i-know-well-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.px-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  animation: pixelGlowLoop 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--p, 0) * 0.45s);
+}
+
+@keyframes pixelGlowLoop {
+  0%, 100% {
+    filter: drop-shadow(0 0 3px rgba(200, 255, 0, 0.45));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(200, 255, 0, 0.98));
+    transform: scale(1.16);
+  }
+}
+
+/* Bottom-Right Corner Looping Pixel Badge */
+.hero-pixel-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: end;
+  padding: 8px 14px;
+  border: 1.5px solid rgba(200, 255, 0, 0.45);
+  border-radius: 12px;
+  background: rgba(14, 16, 18, 0.72);
+  animation: pixelCornerGlow 2.6s ease-in-out infinite;
+}
+
+.px-corner-logo {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(200, 255, 0, 0.85));
+}
+
+.px-corner-txt {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Silkscreen', 'Space Mono', monospace;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  color: #c8ff00;
+}
+
+.px-corner-txt small {
+  font-size: 0.56rem;
+  color: #f4f1e6;
+  opacity: 0.8;
+}
+
+@keyframes pixelCornerGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(200, 255, 0, 0.18); }
+  50%      { box-shadow: 0 0 22px rgba(200, 255, 0, 0.55); }
+}
+
+@media (min-width: 1101px) {
+  .manifesto-split-row .sticker-bio-card {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .hero-full-page .torn-paper-sheet {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-self: start;
+    align-self: center;
+    transform: translateX(-2.2vw);
+    width: min(760px, 82%);
+  }
+  .hero-pixel-corner {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: end;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero-pixel-corner {
+    justify-self: center;
+  }
+}
