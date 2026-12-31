@@ -111,8 +111,8 @@ function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, h
       {screenActive && isFlipping && (
         <Html
           transform
-          distanceFactor={2.12}
-          position={[0.02, 0, frontZ]}
+          distanceFactor={2.02}
+          position={[0, 0, frontZ]}
           zIndexRange={[30, 10]}
         >
           <div className={`weekfit-screen-overlay is-3d-child ${appOpen ? 'is-visible' : 'is-fading'}`}>

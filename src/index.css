@@ -2829,10 +2829,10 @@ body.is-loading {
   top: auto;
   left: auto;
   transform: none;
-  width: 282px;
-  height: 560px;
-  border-radius: 38px;
-  clip-path: inset(0 round 38px);
+  width: 268px;
+  height: 544px;
+  border-radius: 34px;
+  clip-path: inset(0 round 34px);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   pointer-events: auto;
@@ -3196,12 +3196,14 @@ body.is-loading {
 }
 
 
-/* Razor-sharp HD settled WeekFit screen (avoids Chromium matrix3d iframe blur) */
+/* Razor-sharp HD settled WeekFit screen fitted flush inside 3D phone bezel */
 .weekfit-screen-overlay.is-hd-settled {
-  width: 336px;
-  height: 556px;
-  border-radius: 36px;
-  clip-path: inset(0 round 36px);
+  top: 50%;
+  left: 50%;
+  width: 268px;
+  height: 544px;
+  border-radius: 34px;
+  clip-path: inset(0 round 34px);
   animation: none;
   transform: translate(-50%, -50%) perspective(900px) rotateY(calc(var(--px, 0) * 2.2deg)) rotateX(calc(var(--py, 0) * -1.8deg));
   transition: transform 0.12s ease-out;
