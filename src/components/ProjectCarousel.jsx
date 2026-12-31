@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls, useGLTF } from '@react-three/drei';
+import { ContactShadows, Environment, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
 
 const INITIAL_PROJECTS = [
   {
@@ -115,10 +115,15 @@ function recolorTo2DArt(sourceTex, mode) {
 
 function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
   const { scene } = useGLTF('/models/pc9801.glb?v=2');
+  const [joystickTex, gameModeTex, xyzTex] = useTexture([
+    '/stickers/controller.png',
+    '/stickers/game_mode.png',
+    '/stickers/ps_symbols.png'
+  ]);
   const pcGroup = useRef();
   const videoTexRef = useRef(null);
-  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.2, 4.35), []);
-  const homeTarget = useMemo(() => new THREE.Vector3(0, 0, 0), []);
+  const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.22, 3.75), []);
+  const homeTarget = useMemo(() => new THREE.Vector3(0, 0.08, 0.2), []);
 
   const { clonedScene, screenGeo } = useMemo(() => {
     const clone = scene.clone(true);
@@ -208,8 +213,17 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
     };
   }, [videoEl]);
 
+  useEffect(() => {
+    [joystickTex, gameModeTex, xyzTex].forEach((t) => {
+      if (t) {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.needsUpdate = true;
+      }
+    });
+  }, [joystickTex, gameModeTex, xyzTex]);
+
   useFrame((state, delta) => {
-    if (videoTexRef.current && videoEl && videoEl.readyState >= 2) {
+    if (isPlaying && videoTexRef.current && videoEl && videoEl.readyState >= 2) {
       videoTexRef.current.needsUpdate = true;
     }
 
@@ -240,12 +254,15 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
       ? (active ? -ny * 0.05 : 0) + flowX + 0.02
       : (active ? -ny * 0.14 : 0) + flowX + 0.08;
     const targetPosY = Math.sin(t * 1.1) * 0.02 * motionAmp - 0.04;
-    const targetPosZ = isPlaying ? 0.42 : -0.18;
+    const targetPosZ = isPlaying ? 1.05 : -0.18;
+    const targetScale = isPlaying ? 1.04 : 0.92;
 
     pcGroup.current.rotation.y = THREE.MathUtils.damp(pcGroup.current.rotation.y, targetRotY, 5.5, delta);
     pcGroup.current.rotation.x = THREE.MathUtils.damp(pcGroup.current.rotation.x, targetRotX, 5.5, delta);
     pcGroup.current.position.y = THREE.MathUtils.damp(pcGroup.current.position.y, targetPosY, 5.5, delta);
     pcGroup.current.position.z = THREE.MathUtils.damp(pcGroup.current.position.z, targetPosZ, 4.5, delta);
+    const nextScale = THREE.MathUtils.damp(pcGroup.current.scale.x, targetScale, 4.5, delta);
+    pcGroup.current.scale.setScalar(nextScale);
   });
 
   return (
@@ -256,6 +273,51 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
           <planeGeometry args={[screenGeo.w, screenGeo.h]} />
         </mesh>
       )}
+      {/* 3D Stickers stuck onto the PC monitor bezel corners with die-cut drop shadows */}
+      {/* Top-Left Corner: Joystick */}
+      <group
+        position={[screenGeo.cx - screenGeo.w * 0.56, screenGeo.cy + screenGeo.h * 0.56, screenGeo.cz + 0.012]}
+        rotation={[0, 0, -0.24]}
+      >
+        <mesh position={[0.014, -0.016, -0.003]}>
+          <planeGeometry args={[0.22, 0.22]} />
+          <meshBasicMaterial map={joystickTex} color="#000000" transparent opacity={0.55} alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh>
+          <planeGeometry args={[0.22, 0.22]} />
+          <meshBasicMaterial map={joystickTex} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Top-Right Corner: Game Mode */}
+      <group
+        position={[screenGeo.cx + screenGeo.w * 0.55, screenGeo.cy + screenGeo.h * 0.56, screenGeo.cz + 0.012]}
+        rotation={[0, 0, 0.16]}
+      >
+        <mesh position={[0.014, -0.016, -0.003]}>
+          <planeGeometry args={[0.25, 0.15]} />
+          <meshBasicMaterial map={gameModeTex} color="#000000" transparent opacity={0.55} alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh>
+          <planeGeometry args={[0.25, 0.15]} />
+          <meshBasicMaterial map={gameModeTex} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
+
+      {/* Bottom Bezel: XYZ / PlayStation Symbols */}
+      <group
+        position={[screenGeo.cx, screenGeo.cy - screenGeo.h * 0.565, screenGeo.cz + 0.014]}
+        rotation={[0, 0, -0.02]}
+      >
+        <mesh position={[0.012, -0.015, -0.003]}>
+          <planeGeometry args={[0.34, 0.1]} />
+          <meshBasicMaterial map={xyzTex} color="#000000" transparent opacity={0.55} alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+        <mesh>
+          <planeGeometry args={[0.34, 0.1]} />
+          <meshBasicMaterial map={xyzTex} transparent alphaTest={0.05} depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -501,16 +563,20 @@ export default function ProjectCarousel() {
         onChange={handleVideoFile}
       />
 
-      {/* SELECTED PROJECTS: Left 3D PC-9801 Monitor | Right Smooth Project Cards */}
-      <div className="acid-pc-showcase">
-        <div className="acid-col-head lime-txt">
-          SELECTED PROJECTS // PC-9801UX 3D CRT STAGE
+      {/* SELECTED PROJECTS: Collector Box 3D PC-9801 (Left) | 2x2 Collectible Sticker Cards (Right) */}
+      <div className="acid-pc-showcase sticker-panel-dark">
+        <div className="sticker-section-header">
+          <div className="sticker-title-row">
+            <span className="acid-col-head-lg">FEATURED <span className="lime-txt">PROJECTS</span></span>
+            <span className="sticker-crown">👑</span>
+          </div>
+          <span className="sticker-sub-note">COLLECTOR REELS • CLICK ANY STICKER CARD TO PLAY ON PC-9801</span>
         </div>
 
         <div className="acid-pc-grid">
-          {/* LEFT: 3D PC-9801UX Model Playing Active Project Video on CRT Screen */}
+          {/* LEFT: 3D PC-9801UX Collector Window Box */}
           <div
-            className="pc9801-stage-col"
+            className="pc9801-stage-col sticker-collector-box"
             onPointerMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               hoverRef.current = {
@@ -523,6 +589,11 @@ export default function ProjectCarousel() {
               hoverRef.current = { nx: 0, ny: 0, active: false };
             }}
           >
+            <div className="collector-box-top">
+              <span className="sticker-pill-lime">PC-9801UX // LIVE CRT</span>
+              <span className="collector-num-tag">{activeProject.num}</span>
+            </div>
+
             <div className="pc9801-canvas-box" ref={stageRef}>
               <Canvas
                 shadows
@@ -570,14 +641,14 @@ export default function ProjectCarousel() {
                 <span>{activeProject.title}</span>
               </div>
               <div className="pc9801-btns">
-                <button className="btn-primary" onClick={togglePCPlay}>
+                <button className="sticker-btn-lime" onClick={togglePCPlay}>
                   {isPlaying ? '❚❚ PAUSE' : '▶ PLAY'}
                 </button>
-                <button className="btn-outline" onClick={togglePCMute}>
+                <button className="sticker-btn-white" onClick={togglePCMute}>
                   {isMuted ? '🔇 SOUND' : '🔊 ON'}
                 </button>
                 <button
-                  className="btn-outline"
+                  className="sticker-btn-white"
                   onClick={(e) => openTheaterModal(e.currentTarget)}
                 >
                   ⛶ EXPAND
@@ -586,55 +657,52 @@ export default function ProjectCarousel() {
             </div>
           </div>
 
-          {/* RIGHT: Smooth Project Cards (Lime Green + White + Black) */}
-          <div className="acid-project-rows">
+          {/* RIGHT: 2x2 Collectible Paper Sticker Cards (CHOMPKIT style) */}
+          <div className="sticker-cards-grid">
             {projects.map((proj, idx) => {
               const isActive = idx === activeIndex;
               return (
-                <div
+                <article
                   key={proj.id}
-                  className={`acid-proj-row ${isActive ? 'is-active-proj' : ''}`}
+                  className={`sticker-proj-card ${isActive ? 'is-active-sticker' : ''}`}
                   onClick={() => selectProjectOnPC(idx)}
                 >
-                  <div className="acid-num-block">
-                    <span className="acid-num">{proj.num}</span>
-                    <span className="acid-vbar">|||</span>
+                  <div className="sticker-card-head">
+                    <span className="sticker-tag-badge">
+                      {isActive && isPlaying ? '● PLAYING' : `CLIP ${proj.num}`}
+                    </span>
+                    <button
+                      className={`sticker-heart-btn ${proj.liked ? 'liked' : ''}`}
+                      onClick={(e) => toggleLike(e, proj.id)}
+                      title="Like project"
+                    >
+                      {proj.liked ? '♥' : '♡'} {proj.likes}
+                    </button>
                   </div>
 
-                  <div className="acid-proj-thumb">
+                  <div className="sticker-thumb-frame">
                     <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} />
-                    <div className="acid-thumb-tint" />
-                    <div className="acid-thumb-overlay">
-                      <span className="acid-thumb-play">{isActive && isPlaying ? '❚❚' : '▶'}</span>
-                      <span className="acid-thumb-label">{isActive ? 'ON PC-9801' : `PLAY ${proj.num}`}</span>
-                    </div>
                     <button
-                      className="arc-upload-pill"
+                      className="sticker-upload-mini"
                       onClick={(e) => triggerVideoUpload(e, proj.id)}
+                      title="Replace video"
                     >
                       + VIDEO
                     </button>
                   </div>
 
-                  <div className="acid-proj-info">
-                    <div>
-                      <div className="acid-proj-title">{proj.title}</div>
-                      <div className="acid-proj-meta">{proj.tag}</div>
-                      <div className="acid-proj-desc">{proj.desc}</div>
-                      <div className="acid-proj-year">{proj.year}</div>
-                    </div>
-                    <div className="acid-proj-actions">
-                      <button
-                        className={`arc-like-btn ${proj.liked ? 'liked' : ''}`}
-                        onClick={(e) => toggleLike(e, proj.id)}
-                      >
-                        <span>{proj.liked ? '♥' : '♡'}</span>
-                        <span>{proj.likes}</span>
-                      </button>
-                      <span className="acid-arrow">↗</span>
-                    </div>
+                  <div className="sticker-card-body">
+                    <div className="sticker-card-title">{proj.title}</div>
+                    <div className="sticker-card-tag">{proj.tag}</div>
+                    <p className="sticker-card-desc">{proj.desc}</p>
                   </div>
-                </div>
+
+                  <div className="sticker-card-cta-row">
+                    <span className="sticker-cta-btn">
+                      {isActive && isPlaying ? '❚❚ PAUSE PC' : '▶ PLAY ON PC'} →
+                    </span>
+                  </div>
+                </article>
               );
             })}
           </div>

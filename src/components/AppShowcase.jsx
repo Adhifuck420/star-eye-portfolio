@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, useAnimations, useGLTF } from '@react-three/drei';
+import { Environment, Html, useAnimations, useGLTF } from '@react-three/drei';
 
 function NikkiAnimatedModel() {
   const group = useRef();
@@ -29,11 +29,31 @@ function NikkiAnimatedModel() {
   );
 }
 
-function InteractiveLimePhone({ appOpen, hoverRef }) {
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
   const { scene } = useGLTF('/models/phone_lime.glb?v=3');
   const phoneGroup = useRef();
+  const flipAnimRef = useRef({ from: 0, to: 0, current: 0, progress: 1 });
+  const prevOpenRef = useRef(appOpen);
 
-  const normalizedPhone = useMemo(() => {
+  useEffect(() => {
+    if (appOpen !== prevOpenRef.current) {
+      // Smooth 1.05s Hollywood backflip on open, reverse flip on close
+      const cur = flipAnimRef.current.current;
+      flipAnimRef.current = {
+        from: cur,
+        to: cur + (appOpen ? -Math.PI * 2 : Math.PI * 2),
+        current: cur,
+        progress: 0
+      };
+      prevOpenRef.current = appOpen;
+    }
+  }, [appOpen]);
+
+  const { normalizedPhone, frontZ } = useMemo(() => {
     const clone = scene.clone(true);
     clone.traverse((obj) => {
       if (obj.isMesh && obj.material) {
@@ -52,7 +72,8 @@ function InteractiveLimePhone({ appOpen, hoverRef }) {
     const s = 3.2 / maxDim;
     clone.scale.setScalar(s);
     clone.position.set(-center.x * s, -center.y * s, -center.z * s);
-    return clone;
+    const fz = (box.max.z - center.z) * s + 0.015;
+    return { normalizedPhone: clone, frontZ: fz };
   }, [scene]);
 
   useFrame((state, delta) => {
@@ -60,22 +81,53 @@ function InteractiveLimePhone({ appOpen, hoverRef }) {
     const t = state.clock.elapsedTime;
     const { nx, ny, active } = hoverRef.current;
 
+    const anim = flipAnimRef.current;
+    if (anim.progress < 1) {
+      anim.progress = Math.min(1, anim.progress + delta / 1.05);
+      const eased = easeInOutCubic(anim.progress);
+      anim.current = anim.from + (anim.to - anim.from) * eased;
+    }
+    const flipArcZ = Math.sin(anim.progress * Math.PI) * 0.45;
+
     // When app is open, align 3D phone upright & flush with screen; when closed, flow & tilt freely
-    const targetRotY = appOpen ? (active ? nx * 0.04 : 0) : Math.sin(t * 0.95) * 0.14 + (active ? nx * 0.34 : 0);
-    const targetRotX = appOpen ? (active ? -ny * 0.03 : 0) : Math.cos(t * 0.75) * 0.05 + (active ? -ny * 0.22 : 0);
+    const baseRotY = appOpen ? (active ? nx * 0.04 : 0) : Math.sin(t * 0.95) * 0.14 + (active ? nx * 0.34 : 0);
+    const baseRotX = appOpen ? (active ? -ny * 0.03 : 0) : Math.cos(t * 0.75) * 0.05 + (active ? -ny * 0.22 : 0);
     const targetRotZ = appOpen ? 0 : -0.05 + Math.sin(t * 0.65) * 0.03 + (active ? -nx * 0.05 : 0);
     const targetPosY = appOpen ? 0 : Math.sin(t * 1.45) * 0.07;
 
-    phoneGroup.current.rotation.y = THREE.MathUtils.damp(phoneGroup.current.rotation.y, targetRotY, 7, delta);
-    phoneGroup.current.rotation.x = THREE.MathUtils.damp(phoneGroup.current.rotation.x, targetRotX, 7, delta);
+    phoneGroup.current.rotation.y = THREE.MathUtils.damp(phoneGroup.current.rotation.y, baseRotY, 7, delta);
+    phoneGroup.current.rotation.x = THREE.MathUtils.damp(phoneGroup.current.rotation.x, baseRotX, 7, delta) + anim.current;
     phoneGroup.current.rotation.z = THREE.MathUtils.damp(phoneGroup.current.rotation.z, targetRotZ, 7, delta);
     phoneGroup.current.position.y = THREE.MathUtils.damp(phoneGroup.current.position.y, targetPosY, 6, delta);
+    phoneGroup.current.position.z = THREE.MathUtils.damp(phoneGroup.current.position.z, flipArcZ, 7, delta);
   });
 
   return (
     <group ref={phoneGroup} scale={1.03}>
       <primitive object={normalizedPhone} />
-      {!appOpen && <NikkiAnimatedModel />}
+      {!screenActive && <NikkiAnimatedModel />}
+      {screenActive && (
+        <Html
+          transform
+          distanceFactor={2.12}
+          position={[0.02, 0, frontZ]}
+          zIndexRange={[30, 10]}
+        >
+          <div className={`weekfit-screen-overlay is-3d-child ${appOpen ? 'is-visible' : 'is-fading'}`}>
+            <div className="weekfit-bar">
+              <span>WEEKFIT // LIVE</span>
+              <button type="button" className="weekfit-back-btn" onClick={onCloseApp}>
+                ✕ BACK
+              </button>
+            </div>
+            <iframe
+              src="/weekfit/index.html"
+              title="WeekFit Live App"
+              className="weekfit-iframe"
+            />
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -83,12 +135,44 @@ function InteractiveLimePhone({ appOpen, hoverRef }) {
 useGLTF.preload('/models/phone_lime.glb?v=3');
 useGLTF.preload('/models/nikki.glb');
 
+const WEEKFIT_DETAILS = [
+  {
+    pill: '01 // SPLIT PLANNER',
+    title: 'PRO WORKOUT SPLITS',
+    desc: 'PPL, UL Rest UL, Bro Split, Arnold Split & custom routines with sets, reps, kg & heavy-lift tracking.'
+  },
+  {
+    pill: '02 // BODY METRICS',
+    title: 'PROGRESS CHECK-INS',
+    desc: 'Track Weight (kg), Chest, Waist, Arms & Thighs (cm) across weekly check-ins.'
+  },
+  {
+    pill: '03 // 3D AI COACH',
+    title: 'NIKKI 3D + REMINDERS',
+    desc: 'Interactive 3D character guide paired with native LocalNotifications workout alerts.'
+  },
+  {
+    pill: '04 // CLOUD + NATIVE',
+    title: 'SUPABASE + CAPACITOR',
+    desc: 'Google, Email & Phone PIN auth with real-time cloud sync, built for Android & iOS.'
+  }
+];
+
 export default function AppShowcase() {
   const [appOpen, setAppOpen] = useState(false);
+  const [screenActive, setScreenActive] = useState(false);
   const hoverRef = useRef({ nx: 0, ny: 0, active: false });
   const stageRef = useRef(null);
+  const stageWrapRef = useRef(null);
   const [inView, setInView] = useState(false);
-  const [parallax, setParallax] = useState({ nx: 0, ny: 0 });
+
+  // Swap phone screen mid-backflip (at ~500ms) for seamless Hollywood reveal/close
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setScreenActive(appOpen);
+    }, appOpen ? 500 : 420);
+    return () => clearTimeout(timer);
+  }, [appOpen]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -103,16 +187,23 @@ export default function AppShowcase() {
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
     hoverRef.current = { nx, ny, active: true };
-    setParallax({ nx, ny });
+    if (stageWrapRef.current) {
+      stageWrapRef.current.style.setProperty('--px', nx.toFixed(3));
+      stageWrapRef.current.style.setProperty('--py', ny.toFixed(3));
+    }
   };
 
   const handlePointerLeave = () => {
     hoverRef.current = { nx: 0, ny: 0, active: false };
-    setParallax({ nx: 0, ny: 0 });
+    if (stageWrapRef.current) {
+      stageWrapRef.current.style.setProperty('--px', '0');
+      stageWrapRef.current.style.setProperty('--py', '0');
+    }
   };
 
   const badgeTransform = (depthX, depthY, baseRot) => ({
-    transform: `translate3d(${parallax.nx * depthX}px, ${parallax.ny * depthY}px, 0) rotate(${baseRot + parallax.nx * 5}deg)`
+    transform: `translate3d(calc(var(--px, 0) * ${depthX}px), calc(var(--py, 0) * ${depthY}px), 0) rotate(calc(${baseRot}deg + var(--px, 0) * 5deg))`,
+    willChange: 'transform'
   });
 
   return (
@@ -128,26 +219,29 @@ export default function AppShowcase() {
       </div>
 
       <div
-        className="app-showcase-stage"
+        ref={stageWrapRef}
+        className={`app-showcase-stage ${appOpen ? 'is-app-open' : ''}`}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
       >
         <div className="app-bg-word" aria-hidden="true">WEEKFIT</div>
 
-        <div className="app-float-badge badge-tl" style={badgeTransform(-28, -22, -10)}>
-          ⚡<br /><small>WORKOUT</small>
-        </div>
-        <div className="app-float-badge badge-bl" style={badgeTransform(-20, 26, 0)}>
-          +
-        </div>
-        <div className="app-float-badge badge-tr" style={badgeTransform(28, -20, 9)}>
-          📶<br /><small>SYNC</small>
-        </div>
-        <div className="app-float-badge badge-br" style={badgeTransform(24, 24, -8)}>
-          ∞
+        <div className={`app-float-badges-group ${appOpen ? 'is-hidden' : ''}`}>
+          <div className="app-float-badge badge-tl" style={badgeTransform(-28, -22, -10)}>
+            ⚡<br /><small>WORKOUT</small>
+          </div>
+          <div className="app-float-badge badge-bl" style={badgeTransform(-20, 26, 0)}>
+            +
+          </div>
+          <div className="app-float-badge badge-tr" style={badgeTransform(28, -20, 9)}>
+            📶<br /><small>SYNC</small>
+          </div>
+          <div className="app-float-badge badge-br" style={badgeTransform(24, 24, -8)}>
+            ∞
+          </div>
         </div>
 
-        {/* 3D Lime Phone Canvas ALWAYS stays mounted */}
+        {/* 3D Lime Phone Canvas ALWAYS stays mounted; glides left + backflips on open */}
         <div className="phone-only-canvas-wrap" ref={stageRef}>
           <Canvas
             frameloop={inView ? 'always' : 'demand'}
@@ -160,11 +254,16 @@ export default function AppShowcase() {
             <directionalLight position={[4, 5, 6]} intensity={2.8} color="#ffffff" />
             <directionalLight position={[-4, -2, 3]} intensity={2.0} color="#c8ff00" />
             <Suspense fallback={null}>
-              <InteractiveLimePhone appOpen={appOpen} hoverRef={hoverRef} />
+              <InteractiveLimePhone
+                appOpen={appOpen}
+                screenActive={screenActive}
+                onCloseApp={() => setAppOpen(false)}
+                hoverRef={hoverRef}
+              />
             </Suspense>
           </Canvas>
 
-          {!appOpen ? (
+          {!screenActive && (
             <>
               <div className="nikki-top-pill">WEEKFIT OS // NIKKI 3D</div>
               <button
@@ -175,23 +274,23 @@ export default function AppShowcase() {
                 CLICK ME ▶
               </button>
             </>
-          ) : (
-            /* Live WeekFit App Screen fitted flush inside the 3D Lime Phone bezel */
-            <div className="weekfit-screen-overlay">
-              <div className="weekfit-bar">
-                <span>WEEKFIT // LIVE</span>
-                <button type="button" className="weekfit-back-btn" onClick={() => setAppOpen(false)}>
-                  ✕ BACK
-                </button>
-              </div>
-              <iframe
-                src="/weekfit/index.html"
-                title="WeekFit Live App"
-                className="weekfit-iframe"
-              />
-            </div>
           )}
         </div>
+
+        {/* Right Side Staggered Feature Details (each card glides in one-by-one when app opens) */}
+        <aside className={`weekfit-right-stack ${appOpen ? 'is-open' : ''}`} aria-hidden={!appOpen}>
+          {WEEKFIT_DETAILS.map((item, idx) => (
+            <div
+              key={item.pill}
+              className="weekfit-detail-card"
+              style={{ '--idx': idx }}
+            >
+              <span className="sticker-pill-lime">{item.pill}</span>
+              <h4>{item.title}</h4>
+              <p>{item.desc}</p>
+            </div>
+          ))}
+        </aside>
       </div>
     </section>
   );
