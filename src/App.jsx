@@ -55,8 +55,9 @@ export default function App() {
             />
           ))}
         </div>
-        {/* Top Meta Strip */}
-        <header className="top-meta reveal-step reveal-1">
+        <div className="hero-full-page">
+          {/* Top Meta Strip */}
+          <header className="top-meta reveal-step reveal-1">
           <div className="meta-col">
             <div>3D ARTIST &amp; MOTION DESIGNER</div>
             <div>BLENDER // AFTER EFFECTS // REACT 3D</div>
@@ -119,35 +120,11 @@ export default function App() {
               </span>
               <a href="#projects-section" className="hand-down-arrow" aria-label="Scroll to projects">↓</a>
             </div>
-
-            {/* Personal Details Sticker Card inside Hero Left */}
-            <div className="venom-hero-meta reveal-step reveal-4">
-              <div className="sticker-bio-card">
-                <div className="sticker-bio-top">
-                  <span className="sticker-pill-lime">CREATOR EDITION</span>
-                  <span className="sticker-circle-badge">★ 01<br />ADHI</span>
-                </div>
-                <div className="sticker-bio-lines">
-                  <div><strong>NAME:</strong> ADHI KANNAN</div>
-                  <div><strong>CRAFT:</strong> 3D ARTIST &amp; MOTION DESIGNER</div>
-                  <div><strong>STACK:</strong> BLENDER 3D • AFTER EFFECTS • REACT 3D</div>
-                  <div><strong>EMAIL:</strong> adhimilu@gmail.com</div>
-                </div>
-                <div className="sticker-bio-btns">
-                  <a href="#projects-section" className="sticker-btn-lime" style={{ textDecoration: 'none' }}>
-                    EXPLORE PROJECTS →
-                  </a>
-                  <a href="#app-showcase" className="sticker-btn-white" style={{ textDecoration: 'none' }}>
-                    WEEKFIT APP ▶
-                  </a>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* MIDDLE: ADHI Interactive Face + Hover-Reactive Words */}
           <div className="venom-hero-mid reveal-step reveal-5">
-            <AdhiFaceStage />
+            <AdhiFaceStage revealed={heroRevealed} />
           </div>
 
           <div className="venom-hero-right reveal-step reveal-6">
@@ -160,56 +137,47 @@ export default function App() {
               <div className="venom-id-strip">ID: ADHI/2026/05 — DRAG 360°</div>
             </div>
 
-            {/* Cream Paper Sticker ABOUT ME Card */}
-            <div className="venom-intro-card sticker-paper-card">
-              <div className="sticker-card-head" style={{ marginBottom: '6px' }}>
-                <span className="sticker-pill-lime">LIMITED EDITION // 2026</span>
-                <span style={{ fontSize: '1.2rem' }}>👑</span>
-              </div>
-              <div className="intro-head">ABOUT ME — ADHI</div>
-              <p className="intro-body">
-                I craft bold 3D models, interactive web experiences, and high-impact motion reels that blend Blender, After Effects, and modern code.
+            {/* Right Side: I KNOW WELL (No Card, Big White Bold w/ Shadows + Lime Pixel Content) */}
+            <div className="i-know-well-block">
+              <h2 className="i-know-well-title">I KNOW WELL</h2>
+              <p className="i-know-well-body">
+                I craft bold 3D models, interactive web experiences, and high-impact motion reels blending Blender, After Effects, and code.
               </p>
-              <div className="intro-foot">
-                <ul className="intro-list">
-                  <li>★ BLENDER 3D</li>
-                  <li>★ AFTER EFFECTS</li>
-                  <li>★ REACT THREE FIBER</li>
-                  <li>★ MOBILE &amp; WEB APPS</li>
-                </ul>
-                <div className="intro-glyphs">
-                  <span>🌐</span>
-                  <span className="intro-plus-box">+</span>
-                </div>
-              </div>
+              <ul className="i-know-well-list">
+                <li>★ BLENDER 3D</li>
+                <li>★ AFTER EFFECTS</li>
+                <li>★ REACT THREE FIBER</li>
+                <li>★ MOBILE &amp; WEB APPS</li>
+              </ul>
             </div>
           </div>
         </section>
 
-        {/* Acid-Lime Portfolio Stats Strip */}
-        <section className="lime-strip">
-          <div className="stat-cell">
-            <div className="stat-big">04+</div>
-            <div className="stat-sub">FEATURED 3D &amp;<br />MOTION REELS</div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-big">3D + 2D</div>
-            <div className="stat-sub">BLENDER &amp; AFTER<br />EFFECTS PIPELINE</div>
-          </div>
-          <div className="stat-cell">
-            <div className="stat-big">100%</div>
-            <div className="stat-sub">INTERACTIVE<br />WEB &amp; APP BUILDS</div>
-          </div>
-          <div className="stat-cell stat-arrow">
-            <span>↗</span>
-          </div>
-        </section>
+        {/* Bottom Hero Band: CREATOR EDITION Card (Left) + Centered Manifesto (Right) */}
+        <section className="torn-manifesto-band reveal-step reveal-6">
+          <div className="manifesto-split-row">
+            <div className="sticker-bio-card reveal-step reveal-4">
+              <div className="sticker-bio-top">
+                <span className="sticker-pill-lime">CREATOR EDITION</span>
+                <span className="sticker-circle-badge">★ 01<br />ADHI</span>
+              </div>
+              <div className="sticker-bio-lines">
+                <div><strong>NAME:</strong> ADHI KANNAN</div>
+                <div><strong>CRAFT:</strong> 3D ARTIST &amp; MOTION DESIGNER</div>
+                <div><strong>STACK:</strong> BLENDER 3D • AFTER EFFECTS • REACT 3D</div>
+                <div><strong>EMAIL:</strong> adhimilu@gmail.com</div>
+              </div>
+              <div className="sticker-bio-btns">
+                <a href="#projects-section" className="sticker-btn-lime" style={{ textDecoration: 'none' }}>
+                  EXPLORE PROJECTS →
+                </a>
+                <a href="#app-showcase" className="sticker-btn-white" style={{ textDecoration: 'none' }}>
+                  WEEKFIT APP ▶
+                </a>
+              </div>
+            </div>
 
-        {/* Torn-Paper Manifesto Band (between Hero Stats & Featured Projects) */}
-        <section className="torn-manifesto-band reveal-on-scroll">
-          <div className="torn-paper-sheet">
-            <span className="torn-tape torn-tape-tl" aria-hidden="true" />
-            <span className="torn-tape torn-tape-br" aria-hidden="true" />
+            <div className="torn-paper-sheet">
             <p className="torn-script-quote">
               Enter the world of 3D motion &amp; AI — built in Blender, After Effects &amp; code to{' '}
               <span className="hand-circle-wrap">
@@ -226,8 +194,10 @@ export default function App() {
               </a>
               <span className="torn-meta-tag">WARP // 2026 EDITION</span>
             </div>
+            </div>
           </div>
         </section>
+        </div>
 
         {/* My Projects: PC-9801UX 3D CRT Stage + WeekFit 3D Phone App */}
         <div id="projects-section" className="reveal-on-scroll">
