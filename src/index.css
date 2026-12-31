@@ -3194,3 +3194,15 @@ body.is-loading {
     padding-top: 16px;
   }
 }
+
+
+/* Razor-sharp HD settled WeekFit screen (avoids Chromium matrix3d iframe blur) */
+.weekfit-screen-overlay.is-hd-settled {
+  width: 336px;
+  height: 556px;
+  border-radius: 36px;
+  clip-path: inset(0 round 36px);
+  animation: none;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(calc(var(--px, 0) * 2.2deg)) rotateX(calc(var(--py, 0) * -1.8deg));
+  transition: transform 0.12s ease-out;
+}

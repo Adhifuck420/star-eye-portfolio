@@ -33,7 +33,7 @@ function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
+function InteractiveLimePhone({ appOpen, screenActive, isFlipping, onCloseApp, hoverRef }) {
   const { scene } = useGLTF('/models/phone_lime.glb?v=3');
   const phoneGroup = useRef();
   const baseRotXRef = useRef(0);
@@ -108,7 +108,7 @@ function InteractiveLimePhone({ appOpen, screenActive, onCloseApp, hoverRef }) {
     <group ref={phoneGroup} scale={1.03}>
       <primitive object={normalizedPhone} />
       {!screenActive && <NikkiAnimatedModel />}
-      {screenActive && (
+      {screenActive && isFlipping && (
         <Html
           transform
           distanceFactor={2.12}
@@ -163,17 +163,25 @@ const WEEKFIT_DETAILS = [
 export default function AppShowcase() {
   const [appOpen, setAppOpen] = useState(false);
   const [screenActive, setScreenActive] = useState(false);
+  const [isFlipping, setIsFlipping] = useState(false);
   const hoverRef = useRef({ nx: 0, ny: 0, active: false });
   const stageRef = useRef(null);
   const stageWrapRef = useRef(null);
   const [inView, setInView] = useState(false);
 
-  // Swap phone screen mid-backflip (at ~500ms) for seamless Hollywood reveal/close
+  // Swap phone screen mid-backflip (at ~500ms) and switch to crisp HD layer once settled (at ~1060ms)
   useEffect(() => {
-    const timer = setTimeout(() => {
+    setIsFlipping(true);
+    const swapTimer = setTimeout(() => {
       setScreenActive(appOpen);
     }, appOpen ? 500 : 420);
-    return () => clearTimeout(timer);
+    const settleTimer = setTimeout(() => {
+      setIsFlipping(false);
+    }, 1060);
+    return () => {
+      clearTimeout(swapTimer);
+      clearTimeout(settleTimer);
+    };
   }, [appOpen]);
 
   useEffect(() => {
@@ -247,7 +255,7 @@ export default function AppShowcase() {
         <div className="phone-only-canvas-wrap" ref={stageRef}>
           <Canvas
             frameloop={inView ? 'always' : 'demand'}
-            dpr={[1, 1.5]}
+            dpr={[1.5, 2]}
             camera={{ position: [0, 0, 4.9], fov: 40 }}
             gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
           >
@@ -259,11 +267,28 @@ export default function AppShowcase() {
               <InteractiveLimePhone
                 appOpen={appOpen}
                 screenActive={screenActive}
+                isFlipping={isFlipping}
                 onCloseApp={() => setAppOpen(false)}
                 hoverRef={hoverRef}
               />
             </Suspense>
           </Canvas>
+
+          {screenActive && !isFlipping && (
+            <div className={`weekfit-screen-overlay is-hd-settled ${appOpen ? 'is-visible' : 'is-fading'}`}>
+              <div className="weekfit-bar">
+                <span>WEEKFIT // LIVE</span>
+                <button type="button" className="weekfit-back-btn" onClick={() => setAppOpen(false)}>
+                  ✕ BACK
+                </button>
+              </div>
+              <iframe
+                src="/weekfit/index.html"
+                title="WeekFit Live App"
+                className="weekfit-iframe"
+              />
+            </div>
+          )}
 
           {!screenActive && (
             <>

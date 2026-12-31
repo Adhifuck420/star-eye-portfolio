@@ -46,7 +46,7 @@ function StudioScene({ reducedMotion }) {
         rotateSpeed={0.9}
       />
 
-      <EffectComposer multisampling={0}>
+      <EffectComposer multisampling={4}>
         <Bloom
           mipmapBlur
           luminanceThreshold={1.0}
@@ -75,7 +75,7 @@ export default function HeroSection() {
     <div className="r3f-stage" ref={stageRef}>
       <Canvas
         frameloop={inView ? 'always' : 'demand'}
-        dpr={[1, 1.5]}
+        dpr={[1.5, 2]}
         camera={{ position: [0, 0, 5.4], fov: 42 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >

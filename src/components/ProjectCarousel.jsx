@@ -217,6 +217,9 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
     [joystickTex, gameModeTex, xyzTex].forEach((t) => {
       if (t) {
         t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 8;
+        t.minFilter = THREE.LinearMipmapLinearFilter;
+        t.magFilter = THREE.LinearFilter;
         t.needsUpdate = true;
       }
     });
@@ -598,7 +601,7 @@ export default function ProjectCarousel() {
               <Canvas
                 shadows
                 frameloop={inView ? 'always' : 'demand'}
-                dpr={[1, 1.5]}
+                dpr={[1.5, 2]}
                 camera={{ position: [0, 0.2, 4.35], fov: 38 }}
                 gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
               >
@@ -609,7 +612,7 @@ export default function ProjectCarousel() {
                   position={[4, 6, 5]}
                   intensity={2.6}
                   color="#ffffff"
-                  shadow-mapSize={[512, 512]}
+                  shadow-mapSize={[1024, 1024]}
                 />
                 <directionalLight position={[-4, 3, -3]} intensity={1.6} color="#9333ea" />
                 <Suspense fallback={null}>
