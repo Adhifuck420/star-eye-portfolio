@@ -3163,3 +3163,34 @@ body.is-loading {
   opacity: 0.055;
   transform: translate3d(-4vw, -175px, 0) scale(0.78);
 }
+
+
+/* Balanced 50% Left (3D Phone) / 50% Right (Bigger Editorial Content) */
+@media (min-width: 1025px) {
+  .app-showcase-stage.is-app-open .phone-only-canvas-wrap {
+    transform: translate3d(-24vw, 0, 0);
+  }
+
+  .weekfit-editorial-right {
+    left: 50%;
+    right: auto;
+    width: min(46vw, 720px);
+    padding: 0 clamp(16px, 2.5vw, 44px);
+    gap: 18px;
+  }
+
+  .wf-ed-headline {
+    font-size: clamp(3.6rem, 6.2vw, 5.8rem);
+    line-height: 0.9;
+  }
+
+  .wf-ed-script {
+    font-size: clamp(2.15rem, 3.2vw, 3rem);
+  }
+
+  .wf-ed-notes {
+    font-size: clamp(0.82rem, 0.95vw, 0.96rem);
+    gap: 12px 22px;
+    padding-top: 16px;
+  }
+}
