@@ -279,19 +279,34 @@ export default function AppShowcase() {
           )}
         </div>
 
-        {/* Right Side Staggered Feature Details (each card glides in one-by-one when app opens) */}
-        <aside className={`weekfit-right-stack ${appOpen ? 'is-open' : ''}`} aria-hidden={!appOpen}>
-          {WEEKFIT_DETAILS.map((item, idx) => (
-            <div
-              key={item.pill}
-              className="weekfit-detail-card"
-              style={{ '--idx': idx }}
-            >
-              <span className="sticker-pill-lime">{item.pill}</span>
-              <h4>{item.title}</h4>
-              <p>{item.desc}</p>
-            </div>
-          ))}
+        {/* Right Side: Option 1 Editorial Poster + Handwritten Callouts Pointing to 3D Phone */}
+        <aside className={`weekfit-editorial-right ${appOpen ? 'is-open' : ''}`} aria-hidden={!appOpen}>
+          <div className="wf-ed-eyebrow wf-stagger" style={{ '--idx': 0 }}>
+            <span className="sticker-pill-lime">ANDROID • IOS • WEB</span>
+            <span className="wf-ed-tag">BUILT BY ADHI</span>
+          </div>
+
+          <h3 className="wf-ed-headline wf-stagger" style={{ '--idx': 1 }}>
+            WEEKFIT<br />
+            <span className="wf-ed-lime">3D GYM COACH</span>
+          </h3>
+
+          <p className="wf-ed-script wf-stagger" style={{ '--idx': 2 }}>
+            ← swipe Nikki 3D up, track{' '}
+            <span className="wf-ed-oval-word">
+              heavy lifts
+              <svg className="wf-ed-oval-svg" viewBox="0 0 180 54" fill="none" aria-hidden="true">
+                <ellipse cx="90" cy="27" rx="82" ry="20" stroke="#0c0d0e" strokeWidth="2.6" strokeLinecap="round" />
+              </svg>
+            </span>{' '}
+            &amp; sync live to cloud.
+          </p>
+
+          <div className="wf-ed-notes wf-stagger" style={{ '--idx': 3 }}>
+            <span>✦ PPL / BRO / ARNOLD SPLITS</span>
+            <span>✦ BODY CHECK-INS</span>
+            <span>✦ SUPABASE + CAPACITOR</span>
+          </div>
         </aside>
       </div>
     </section>
