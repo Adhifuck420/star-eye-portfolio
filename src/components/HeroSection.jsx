@@ -46,7 +46,7 @@ function StudioScene({ reducedMotion }) {
         rotateSpeed={0.9}
       />
 
-      <EffectComposer multisampling={4}>
+      <EffectComposer multisampling={0}>
         <Bloom
           mipmapBlur
           luminanceThreshold={1.0}

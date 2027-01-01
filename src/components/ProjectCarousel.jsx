@@ -13,7 +13,8 @@ const INITIAL_PROJECTS = [
     desc: 'Organic 3D symbiote animation, studio specular shaders, and real-time web motion.',
     year: '2026',
     likes: 42,
-    videoUrl: '/videos/clip 1.mp4'
+    videoUrl: '/videos/clip_1_web.mp4',
+    thumbUrl: '/videos/thumb_1.jpg'
   },
   {
     id: 'clip2',
@@ -23,7 +24,8 @@ const INITIAL_PROJECTS = [
     desc: 'Kinetic typography, smooth transitions, and AI-driven interactive motion graphics.',
     year: '2026',
     likes: 58,
-    videoUrl: '/videos/clip 2.mp4'
+    videoUrl: '/videos/clip_2_web.mp4',
+    thumbUrl: '/videos/thumb_2.jpg'
   },
   {
     id: 'clip3',
@@ -33,7 +35,8 @@ const INITIAL_PROJECTS = [
     desc: 'High-contrast 3D compositing, camera tracking, and frame-accurate beat cuts.',
     year: '2026',
     likes: 74,
-    videoUrl: '/videos/clip 3.mp4'
+    videoUrl: '/videos/clip_3_web.mp4',
+    thumbUrl: '/videos/thumb_3.jpg'
   },
   {
     id: 'clip4',
@@ -43,7 +46,8 @@ const INITIAL_PROJECTS = [
     desc: 'End-to-end 3D render pipeline with dynamic camera motion and crisp monochrome grading.',
     year: '2026',
     likes: 61,
-    videoUrl: '/videos/clip 4.mp4'
+    videoUrl: '/videos/clip_4_web.mp4',
+    thumbUrl: '/videos/thumb_4.jpg'
   }
 ];
 
@@ -564,7 +568,7 @@ export default function ProjectCarousel() {
     setProjects((prev) =>
       prev.map((p) =>
         p.id === targetId
-          ? { ...p, videoUrl: objectUrl, title: file.name.replace(/\.[^.]+$/, '').toUpperCase() }
+          ? { ...p, videoUrl: objectUrl, thumbUrl: null, title: file.name.replace(/\.[^.]+$/, '').toUpperCase() }
           : p
       )
     );
@@ -632,7 +636,7 @@ export default function ProjectCarousel() {
                   position={[4, 6, 5]}
                   intensity={2.6}
                   color="#ffffff"
-                  shadow-mapSize={[1024, 1024]}
+                  shadow-mapSize={[512, 512]}
                 />
                 <directionalLight position={[-4, 3, -3]} intensity={1.6} color="#9333ea" />
                 <Suspense fallback={null}>
@@ -704,7 +708,11 @@ export default function ProjectCarousel() {
                   </div>
 
                   <div className="sticker-thumb-frame">
-                    <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} delayMs={idx * 350} />
+                    {proj.thumbUrl ? (
+                      <img src={proj.thumbUrl} alt={proj.title} className="acid-thumb-img" loading="lazy" />
+                    ) : (
+                      <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} delayMs={idx * 350} />
+                    )}
                     <button
                       className="sticker-upload-mini"
                       onClick={(e) => triggerVideoUpload(e, proj.id)}
