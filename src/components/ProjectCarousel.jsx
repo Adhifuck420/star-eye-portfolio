@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, useGLTF, useTexture } from '@react-three/drei';
@@ -797,8 +798,8 @@ export default function ProjectCarousel() {
         </div>
       </div>
 
-      {/* Expandable Non-Downloadable Theater Modal */}
-      {modalOpen && (
+      {/* Expandable Non-Downloadable Theater Modal (Portaled to document.body so it always centers on viewport) */}
+      {modalOpen && createPortal(
         <div
           className={`vid-modal-backdrop ${isCollapsed ? 'is-hidden' : ''}`}
           onClick={closeCardModal}
@@ -862,7 +863,8 @@ export default function ProjectCarousel() {
               <span className="vid-tag-accent">{activeProject.tag}</span>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

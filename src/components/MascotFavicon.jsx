@@ -61,16 +61,18 @@ export default function MascotFavicon() {
 
       const tick = () => {
         if (disposed) return;
-        const dt = clock.getDelta();
-        if (mixer) mixer.update(dt);
-        if (mascot) mascot.rotation.y += dt * 1.4;
-        renderer.render(scene, camera);
-        try {
-          link.href = renderer.domElement.toDataURL('image/png');
-        } catch {
-          // ignore if canvas read blocked
+        if (!document.hidden) {
+          const dt = clock.getDelta();
+          if (mixer) mixer.update(dt);
+          if (mascot) mascot.rotation.y += dt * 1.4;
+          renderer.render(scene, camera);
+          try {
+            link.href = renderer.domElement.toDataURL('image/png');
+          } catch {
+            // ignore if canvas read blocked
+          }
         }
-        timerId = window.setTimeout(tick, 120);
+        timerId = window.setTimeout(tick, 400);
       };
       tick();
     });

@@ -823,7 +823,7 @@ body::-webkit-scrollbar,
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 200;
+  z-index: 9999;
   opacity: 1;
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
