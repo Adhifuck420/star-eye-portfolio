@@ -122,6 +122,7 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
   ]);
   const pcGroup = useRef();
   const videoTexRef = useRef(null);
+  const lastVideoTimeRef = useRef(-1);
   const homeCamPos = useMemo(() => new THREE.Vector3(0, 0.22, 3.75), []);
   const homeTarget = useMemo(() => new THREE.Vector3(0, 0.08, 0.2), []);
 
@@ -226,8 +227,13 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
   }, [joystickTex, gameModeTex, xyzTex]);
 
   useFrame((state, delta) => {
+    // Only upload VideoTexture to GPU when a new video frame has actually decoded
     if (isPlaying && videoTexRef.current && videoEl && videoEl.readyState >= 2) {
-      videoTexRef.current.needsUpdate = true;
+      const ct = videoEl.currentTime;
+      if (ct !== lastVideoTimeRef.current) {
+        lastVideoTimeRef.current = ct;
+        videoTexRef.current.needsUpdate = true;
+      }
     }
 
     // When playing, automatically turn camera & OrbitControls back to the proper front viewing position
@@ -327,48 +333,64 @@ function PC9801MonitorScene({ videoEl, isPlaying, hoverRef, controlsRef }) {
 
 useGLTF.preload('/models/pc9801.glb?v=2');
 
-function VideoCenterThumb({ videoUrl, alt }) {
-  const [thumbSrc, setThumbSrc] = useState(null);
+const thumbCache = new Map();
+
+function VideoCenterThumb({ videoUrl, alt, delayMs = 0 }) {
+  const [thumbSrc, setThumbSrc] = useState(() => thumbCache.get(videoUrl) || null);
 
   useEffect(() => {
+    if (thumbCache.has(videoUrl)) {
+      setThumbSrc(thumbCache.get(videoUrl));
+      return;
+    }
     let cancelled = false;
-    const video = document.createElement('video');
-    video.src = encodeURI(videoUrl);
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
+    let video = null;
 
-    const captureFrame = () => {
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 480;
-        canvas.height = 270;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        if (!cancelled) setThumbSrc(canvas.toDataURL('image/jpeg', 0.8));
-      } catch {
-        // Fallback
-      } finally {
-        video.src = '';
-        video.load();
-      }
-    };
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      video = document.createElement('video');
+      video.src = encodeURI(videoUrl);
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
 
-    const onLoadedMeta = () => {
-      const mid = Number.isFinite(video.duration) && video.duration > 0 ? video.duration * 0.5 : 1.5;
-      video.currentTime = mid;
-    };
+      const captureFrame = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 480;
+          canvas.height = 270;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const url = canvas.toDataURL('image/jpeg', 0.8);
+          thumbCache.set(videoUrl, url);
+          if (!cancelled) setThumbSrc(url);
+        } catch {
+          // Fallback
+        } finally {
+          if (video) {
+            video.src = '';
+            video.load();
+          }
+        }
+      };
 
-    video.addEventListener('loadedmetadata', onLoadedMeta, { once: true });
-    video.addEventListener('seeked', captureFrame, { once: true });
+      const onLoadedMeta = () => {
+        const mid = Number.isFinite(video.duration) && video.duration > 0 ? video.duration * 0.5 : 1.5;
+        video.currentTime = mid;
+      };
+
+      video.addEventListener('loadedmetadata', onLoadedMeta, { once: true });
+      video.addEventListener('seeked', captureFrame, { once: true });
+    }, delayMs);
 
     return () => {
       cancelled = true;
-      video.removeEventListener('loadedmetadata', onLoadedMeta);
-      video.removeEventListener('seeked', captureFrame);
-      video.src = '';
+      clearTimeout(timer);
+      if (video) {
+        video.src = '';
+      }
     };
-  }, [videoUrl]);
+  }, [videoUrl, delayMs]);
 
   if (!thumbSrc) return null;
   return <img src={thumbSrc} alt={alt} className="acid-thumb-img" />;
@@ -425,9 +447,6 @@ export default function ProjectCarousel() {
     vid.preload = 'auto';
     vid.style.cssText = 'position:fixed;left:0;bottom:0;width:16px;height:9px;opacity:0.005;pointer-events:none;z-index:0;';
     document.body.appendChild(vid);
-    vid.src = encodeURI(INITIAL_PROJECTS[0].videoUrl);
-    vid.load();
-    vid.play().catch(() => {});
     setVideoEl(vid);
     return () => {
       vid.pause();
@@ -442,20 +461,20 @@ export default function ProjectCarousel() {
     videoEl.src = encodeURI(activeProject.videoUrl);
     videoEl.muted = isMuted;
     videoEl.load();
-    if (isPlaying) {
+    if (isPlaying && inView && !modalOpen) {
       videoEl.play().catch(() => {});
     }
   }, [activeIndex, activeProject.videoUrl, videoEl]);
 
-  // Single source of truth for Play / Pause sync
+  // Single source of truth for Play / Pause sync (auto-pause when scrolled off-screen or modal open)
   useEffect(() => {
     if (!videoEl) return;
-    if (isPlaying) {
+    if (isPlaying && inView && !modalOpen) {
       videoEl.play().catch(() => {});
     } else {
       videoEl.pause();
     }
-  }, [isPlaying, videoEl]);
+  }, [isPlaying, inView, modalOpen, videoEl]);
 
   const selectProjectOnPC = (idx) => {
     if (idx === activeIndex) {
@@ -601,7 +620,7 @@ export default function ProjectCarousel() {
               <Canvas
                 shadows
                 frameloop={inView ? 'always' : 'demand'}
-                dpr={[1.5, 2]}
+                dpr={[1, 1.5]}
                 camera={{ position: [0, 0.2, 4.35], fov: 38 }}
                 gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
               >
@@ -684,7 +703,7 @@ export default function ProjectCarousel() {
                   </div>
 
                   <div className="sticker-thumb-frame">
-                    <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} />
+                    <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} delayMs={idx * 350} />
                     <button
                       className="sticker-upload-mini"
                       onClick={(e) => triggerVideoUpload(e, proj.id)}
