@@ -238,7 +238,7 @@ export default function AppShowcase() {
   });
 
   return (
-    <section className="app-showcase-section" id="app-showcase">
+    <section className="app-showcase-section page-100vh parallax-page" id="app-showcase">
       <div className="app-showcase-top">
         <span className="app-brand-mark">WEEKFIT // APP</span>
         <div className="app-top-pills">

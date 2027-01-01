@@ -3512,3 +3512,213 @@ body.is-loading {
     justify-self: center;
   }
 }
+
+
+/* =========================================================
+   4-PAGE 100VH FULL-SCREEN DECK + 60FPS SCROLL PARALLAX + MERGED PAGE 2 TABS
+   ========================================================= */
+.page-100vh {
+  min-height: calc(100vh - 32px);
+}
+
+.parallax-page {
+  --p: 0;
+  position: relative;
+}
+
+.parallax-layer-slow {
+  transform: translate3d(0, calc(var(--p, 0) * -28px), 0);
+  will-change: transform;
+}
+
+.parallax-layer-fast {
+  transform: translate3d(0, calc(var(--p, 0) * 24px), 0);
+  will-change: transform;
+}
+
+.app-showcase-section.page-100vh {
+  display: flex;
+  flex-direction: column;
+}
+
+.app-showcase-section.page-100vh .app-showcase-stage {
+  flex: 1;
+}
+
+.app-showcase-section.page-100vh .app-bg-word {
+  transform: translate3d(0, calc(var(--p, 0) * -46px), 0);
+}
+
+.app-showcase-section.page-100vh.is-app-open .app-bg-word,
+.app-showcase-section.page-100vh .app-showcase-stage.is-app-open .app-bg-word {
+  opacity: 0.055;
+  transform: translate3d(-4vw, -175px, 0) scale(0.78);
+}
+
+.poster-footer.page-100vh {
+  min-height: calc(100vh - 32px);
+  align-content: center;
+  padding: 36px 28px;
+}
+
+/* Page 2 Merged 100vh Collector Deck */
+.page2-merged-deck {
+  min-height: calc(100vh - 32px);
+  justify-content: space-between;
+  padding: 16px 18px;
+  gap: 12px;
+}
+
+.page2-split-grid {
+  flex: 1;
+  align-items: stretch;
+}
+
+.page2-right-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.compact-reels-grid {
+  gap: 10px;
+}
+
+.compact-reel-card {
+  padding: 10px;
+  gap: 6px;
+}
+
+.compact-reel-card .sticker-thumb-frame {
+  aspect-ratio: 16 / 8.6;
+}
+
+.compact-reel-card .sticker-card-title {
+  font-size: 0.92rem;
+}
+
+/* Merged Studio Tabs Card (Process Notes | Skills Matrix | Tools & Quote) */
+.studio-tabs-card {
+  background: #141619;
+  border: 2px solid #2c2e33;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 4px 4px 0 #090a0b;
+}
+
+.studio-tabs-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+  padding-bottom: 10px;
+}
+
+.studio-tab-pill {
+  background: #1e2126;
+  color: #f4f1e6;
+  border: 1.5px solid #2c2e33;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.studio-tab-pill:hover {
+  border-color: #c8ff00;
+  transform: translateY(-1px);
+}
+
+.studio-tab-pill.is-active {
+  background: #c8ff00;
+  color: #0c0d0e;
+  border-color: #0c0d0e;
+  box-shadow: 2px 2px 0 #0c0d0e;
+}
+
+.studio-process-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px 12px;
+}
+
+.studio-process-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+.studio-process-chip .acid-process-title {
+  font-size: 0.82rem;
+}
+
+.studio-process-chip .acid-process-desc {
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
+.compact-matrix {
+  gap: 5px;
+}
+
+.studio-tools-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.studio-quote-mini {
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 1.45rem;
+  line-height: 0.96;
+  color: #f4f1e6;
+}
+
+.studio-quote-mini span {
+  color: #c8ff00;
+}
+
+.studio-tools-pills {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+
+.studio-tools-pills li {
+  background: #c8ff00;
+  color: #0c0d0e;
+  border: 1.5px solid #0c0d0e;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .parallax-layer-slow,
+  .parallax-layer-fast {
+    transform: none;
+  }
+  .page2-merged-deck,
+  .page-100vh {
+    min-height: auto;
+  }
+}

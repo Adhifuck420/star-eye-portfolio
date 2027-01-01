@@ -416,6 +416,7 @@ export default function ProjectCarousel() {
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const [studioTab, setStudioTab] = useState('process');
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [videoEl, setVideoEl] = useState(null);
@@ -581,7 +582,7 @@ export default function ProjectCarousel() {
     : { transform: 'translate(0px, 0px) scale(1)', opacity: 1 };
 
   return (
-    <section className="acid-projects-wrap">
+    <section className="acid-projects-wrap page-100vh parallax-page">
       <input
         ref={fileInputRef}
         type="file"
@@ -590,20 +591,20 @@ export default function ProjectCarousel() {
         onChange={handleVideoFile}
       />
 
-      {/* SELECTED PROJECTS: Collector Box 3D PC-9801 (Left) | 2x2 Collectible Sticker Cards (Right) */}
-      <div className="acid-pc-showcase sticker-panel-dark">
+      {/* PAGE 2 (100vh): 3D PC-9801 (Left) | 2x2 Video Reels + Merged Process/Skills/Tools Tabs (Right) */}
+      <div className="acid-pc-showcase sticker-panel-dark page2-merged-deck">
         <div className="sticker-section-header">
           <div className="sticker-title-row">
             <span className="acid-col-head-lg">FEATURED <span className="lime-txt">PROJECTS</span></span>
             <span className="sticker-crown">👑</span>
           </div>
-          <span className="sticker-sub-note">COLLECTOR REELS • CLICK ANY STICKER CARD TO PLAY ON PC-9801</span>
+          <span className="sticker-sub-note">COLLECTOR REELS • CLICK CARD TO PLAY ON PC-9801</span>
         </div>
 
-        <div className="acid-pc-grid">
+        <div className="acid-pc-grid page2-split-grid">
           {/* LEFT: 3D PC-9801UX Collector Window Box */}
           <div
-            className="pc9801-stage-col sticker-collector-box"
+            className="pc9801-stage-col sticker-collector-box parallax-layer-slow"
             onPointerMove={(e) => {
               const r = e.currentTarget.getBoundingClientRect();
               hoverRef.current = {
@@ -684,125 +685,145 @@ export default function ProjectCarousel() {
             </div>
           </div>
 
-          {/* RIGHT: 2x2 Collectible Paper Sticker Cards (CHOMPKIT style) */}
-          <div className="sticker-cards-grid">
-            {projects.map((proj, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <article
-                  key={proj.id}
-                  className={`sticker-proj-card ${isActive ? 'is-active-sticker' : ''}`}
-                  onClick={() => selectProjectOnPC(idx)}
+          {/* RIGHT: 2x2 Collectible Paper Sticker Cards + Merged Process/Skills/Tools Tabs */}
+          <div className="page2-right-col parallax-layer-fast">
+            <div className="sticker-cards-grid compact-reels-grid">
+              {projects.map((proj, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <article
+                    key={proj.id}
+                    className={`sticker-proj-card compact-reel-card ${isActive ? 'is-active-sticker' : ''}`}
+                    onClick={() => selectProjectOnPC(idx)}
+                  >
+                    <div className="sticker-card-head">
+                      <span className="sticker-tag-badge">
+                        {isActive && isPlaying ? '● PLAYING' : `CLIP ${proj.num}`}
+                      </span>
+                      <button
+                        className={`sticker-heart-btn ${proj.liked ? 'liked' : ''}`}
+                        onClick={(e) => toggleLike(e, proj.id)}
+                        title="Like project"
+                      >
+                        {proj.liked ? '♥' : '♡'} {proj.likes}
+                      </button>
+                    </div>
+
+                    <div className="sticker-thumb-frame">
+                      {proj.thumbUrl ? (
+                        <img src={proj.thumbUrl} alt={proj.title} className="acid-thumb-img" loading="lazy" />
+                      ) : (
+                        <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} delayMs={idx * 350} />
+                      )}
+                      <button
+                        className="sticker-upload-mini"
+                        onClick={(e) => triggerVideoUpload(e, proj.id)}
+                        title="Replace video"
+                      >
+                        + VIDEO
+                      </button>
+                    </div>
+
+                    <div className="sticker-card-body">
+                      <div className="sticker-card-title">{proj.title}</div>
+                      <div className="sticker-card-tag">{proj.tag}</div>
+                    </div>
+
+                    <div className="sticker-card-cta-row">
+                      <span className="sticker-cta-btn">
+                        {isActive && isPlaying ? '❚❚ PAUSE PC' : '▶ PLAY ON PC'} →
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Merged Studio Deck: Process Notes | Skills Matrix | Tools & Quote */}
+            <div className="studio-tabs-card">
+              <div className="studio-tabs-bar" role="tablist" aria-label="Studio Details">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={studioTab === 'process'}
+                  className={`studio-tab-pill ${studioTab === 'process' ? 'is-active' : ''}`}
+                  onClick={() => setStudioTab('process')}
                 >
-                  <div className="sticker-card-head">
-                    <span className="sticker-tag-badge">
-                      {isActive && isPlaying ? '● PLAYING' : `CLIP ${proj.num}`}
-                    </span>
-                    <button
-                      className={`sticker-heart-btn ${proj.liked ? 'liked' : ''}`}
-                      onClick={(e) => toggleLike(e, proj.id)}
-                      title="Like project"
-                    >
-                      {proj.liked ? '♥' : '♡'} {proj.likes}
-                    </button>
-                  </div>
-
-                  <div className="sticker-thumb-frame">
-                    {proj.thumbUrl ? (
-                      <img src={proj.thumbUrl} alt={proj.title} className="acid-thumb-img" loading="lazy" />
-                    ) : (
-                      <VideoCenterThumb videoUrl={proj.videoUrl} alt={proj.title} delayMs={idx * 350} />
-                    )}
-                    <button
-                      className="sticker-upload-mini"
-                      onClick={(e) => triggerVideoUpload(e, proj.id)}
-                      title="Replace video"
-                    >
-                      + VIDEO
-                    </button>
-                  </div>
-
-                  <div className="sticker-card-body">
-                    <div className="sticker-card-title">{proj.title}</div>
-                    <div className="sticker-card-tag">{proj.tag}</div>
-                    <p className="sticker-card-desc">{proj.desc}</p>
-                  </div>
-
-                  <div className="sticker-card-cta-row">
-                    <span className="sticker-cta-btn">
-                      {isActive && isPlaying ? '❚❚ PAUSE PC' : '▶ PLAY ON PC'} →
-                    </span>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Process Notes + Skills Matrix + Quote & Tools */}
-      <div className="acid-main-grid">
-        <div className="acid-process-col">
-          <div className="acid-col-head lime-txt">PROCESS NOTES</div>
-          <div className="acid-process-list">
-            {PROCESS_STEPS.map((step) => (
-              <div key={step.title} className="acid-process-row">
-                <div className="acid-process-icon">{step.icon}</div>
-                <div>
-                  <div className="acid-process-title">{step.title}</div>
-                  <div className="acid-process-desc">{step.desc}</div>
-                </div>
+                  PROCESS NOTES
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={studioTab === 'skills'}
+                  className={`studio-tab-pill ${studioTab === 'skills' ? 'is-active' : ''}`}
+                  onClick={() => setStudioTab('skills')}
+                >
+                  SKILLS MATRIX
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={studioTab === 'tools'}
+                  className={`studio-tab-pill ${studioTab === 'tools' ? 'is-active' : ''}`}
+                  onClick={() => setStudioTab('tools')}
+                >
+                  TOOLS &amp; QUOTE
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
 
-        <div className="acid-matrix-card">
-          <div className="acid-col-head">SKILLS MATRIX</div>
-          <div className="matrix-rows">
-            {SKILLS_MATRIX.map((row) => (
-              <div key={row.name} className="matrix-row">
-                <span className="matrix-label">{row.name}</span>
-                <div className="matrix-cells">
-                  {row.levels.map((lv, i) => (
-                    <span
-                      key={i}
-                      className={`m-cell ${lv === 2 ? 'is-lime' : lv === 1 ? 'is-white' : ''}`}
-                    />
-                  ))}
-                </div>
+              <div className="studio-tab-body">
+                {studioTab === 'process' && (
+                  <div className="studio-process-grid">
+                    {PROCESS_STEPS.map((step) => (
+                      <div key={step.title} className="studio-process-chip">
+                        <span className="acid-process-icon">{step.icon}</span>
+                        <div>
+                          <div className="acid-process-title">{step.title}</div>
+                          <div className="acid-process-desc">{step.desc}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {studioTab === 'skills' && (
+                  <div className="studio-skills-wrap">
+                    <div className="matrix-rows compact-matrix">
+                      {SKILLS_MATRIX.map((row) => (
+                        <div key={row.name} className="matrix-row">
+                          <span className="matrix-label">{row.name}</span>
+                          <div className="matrix-cells">
+                            {row.levels.map((lv, i) => (
+                              <span
+                                key={i}
+                                className={`m-cell ${lv === 2 ? 'is-lime' : lv === 1 ? 'is-white' : ''}`}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {studioTab === 'tools' && (
+                  <div className="studio-tools-split">
+                    <div className="studio-quote-mini">
+                      “DESIGN IS<br />INTELLIGENCE<br /><span>MADE VISIBLE.”</span>
+                    </div>
+                    <ul className="studio-tools-pills">
+                      <li>BLENDER 3D</li>
+                      <li>AFTER EFFECTS</li>
+                      <li>CLAUDE AI</li>
+                      <li>REACT THREE FIBER</li>
+                      <li>PREMIERE PRO</li>
+                      <li>STAR EYE AI</li>
+                    </ul>
+                  </div>
+                )}
               </div>
-            ))}
+            </div>
           </div>
-          <div className="matrix-scale">
-            <span>BASIC</span>
-            <span>EXPERT</span>
-          </div>
-        </div>
-      </div>
-
-      <div className="acid-quote-tools">
-        <div className="acid-quote-box">
-          <div className="acid-quote-text">
-            “DESIGN IS<br />INTELLIGENCE<br />MADE VISIBLE.”
-          </div>
-          <div className="acid-quote-foot">
-            <span>🌐</span>
-            <span>+</span>
-          </div>
-        </div>
-
-        <div className="acid-tools-box">
-          <div className="acid-tools-head">TOOLS</div>
-          <ul className="acid-tools-list">
-            <li>BLENDER 3D</li>
-            <li>AFTER EFFECTS</li>
-            <li>CLAUDE AI</li>
-            <li>REACT THREE FIBER</li>
-            <li>PREMIERE PRO</li>
-            <li>STAR EYE AI</li>
-          </ul>
-          <div className="acid-tools-star">✳</div>
         </div>
       </div>
 

@@ -39,6 +39,38 @@ export default function App() {
     return () => io.disconnect();
   }, [heroRevealed]);
 
+  // 60fps GPU-only scroll parallax across all 4 100vh pages (zero React re-renders)
+  useEffect(() => {
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      const vh = window.innerHeight || 900;
+      const pages = document.querySelectorAll('.parallax-page');
+      for (let i = 0; i < pages.length; i++) {
+        const el = pages[i];
+        const rect = el.getBoundingClientRect();
+        const progress = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
+        el.style.setProperty('--p', progress.toFixed(4));
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [heroRevealed]);
+
   return (
     <>
       <MascotFavicon />
@@ -57,7 +89,7 @@ export default function App() {
             />
           ))}
         </div>
-        <div className="hero-full-page">
+        <div className="hero-full-page page-100vh parallax-page">
           {/* Top Meta Strip */}
           <header className="top-meta reveal-step reveal-1">
           <div className="meta-col">
@@ -281,14 +313,15 @@ export default function App() {
           </Suspense>
         </div>
 
-        {/* Footer: Contact & Details Sticker */}
-        <footer className="poster-footer sticker-footer-box reveal-on-scroll" id="contact">
-          <div className="footer-cta">
+        {/* Footer: 100vh Closing Contact Deck */}
+        <footer className="poster-footer sticker-footer-box page-100vh parallax-page reveal-on-scroll" id="contact">
+          <div className="footer-cta parallax-layer-slow">
+            <span className="sticker-pill-lime" style={{ marginBottom: '12px', display: 'inline-block' }}>04 // AVAILABLE FOR 2026</span>
             <div className="cta-white">LET'S CREATE <span className="cta-arrow-big">↗</span></div>
             <div className="cta-lime">SOMETHING REAL.</div>
           </div>
 
-          <div className="footer-controls sticker-paper-card" style={{ padding: '18px 20px' }}>
+          <div className="footer-controls sticker-paper-card parallax-layer-fast" style={{ padding: '22px 24px' }}>
             <div className="sticker-pill-lime" style={{ alignSelf: 'flex-start' }}>MY DETAILS &amp; CONTACT 👑</div>
             <div className="sticker-bio-lines" style={{ marginTop: '6px' }}>
               <div><strong>ADHI KANNAN</strong> — 3D &amp; Creative Developer</div>

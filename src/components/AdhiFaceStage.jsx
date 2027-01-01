@@ -38,7 +38,6 @@ export default function AdhiFaceStage({ revealed = true }) {
     let height = wrap.clientHeight || 460;
 
     let particles = [];
-    let shards = [];
     let cutoutCanvas = null;
     let bgSettled = false;
     let lastW = 0;
@@ -49,58 +48,6 @@ export default function AdhiFaceStage({ revealed = true }) {
 
     const img = new Image();
     img.src = '/images/adhi_face.jpg';
-
-    const buildShards = (w, h, sourceCanvas) => {
-      const cols = 3;
-      const rows = 4;
-      const cw = w / cols;
-      const ch = h / rows;
-      const list = [];
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x0 = c * cw;
-          const y0 = r * ch;
-          const x1 = (c + 1) * cw;
-          const y1 = (r + 1) * ch;
-          const pad = 10;
-          const path = new Path2D();
-          path.moveTo(x0 - pad, y0 - pad);
-          path.lineTo(x0 + cw * 0.35, y0 - pad + ((r + c) % 2 ? 7 : -6));
-          path.lineTo(x0 + cw * 0.7, y0 - pad + ((r * 2 + c) % 2 ? -7 : 6));
-          path.lineTo(x1 + pad, y0 - pad);
-          path.lineTo(x1 + pad + ((c + r) % 2 ? 6 : -5), y0 + ch * 0.5);
-          path.lineTo(x1 + pad, y1 + pad);
-          path.lineTo(x0 + cw * 0.65, y1 + pad + ((r + c) % 2 ? -6 : 7));
-          path.lineTo(x0 + cw * 0.3, y1 + pad + ((r + c * 2) % 2 ? 6 : -6));
-          path.lineTo(x0 - pad, y1 + pad);
-          path.lineTo(x0 - pad + ((r + c) % 2 ? -6 : 6), y0 + ch * 0.48);
-          path.closePath();
-
-          // Pre-render each torn-paper shard once so the 1.5s animation runs at locked 60fps
-          const shardCanvas = document.createElement('canvas');
-          shardCanvas.width = w;
-          shardCanvas.height = h;
-          const sCtx = shardCanvas.getContext('2d');
-          sCtx.save();
-          sCtx.clip(path);
-          sCtx.drawImage(sourceCanvas, 0, 0, w, h);
-          sCtx.restore();
-
-          const angle = ((r * cols + c) * 2.39996);
-          const dist = 105 + ((r * 3 + c * 5) % 4) * 30;
-          list.push({
-            shardCanvas,
-            cx: x0 + cw * 0.5,
-            cy: y0 + ch * 0.5,
-            sx: Math.cos(angle) * dist,
-            sy: Math.sin(angle) * dist,
-            rot: (((r * 3 + c) % 5) - 2) * 0.25,
-            delay: ((r + c) % 4) * 0.055
-          });
-        }
-      }
-      return list;
-    };
 
     const buildParticles = (force = false) => {
       width = wrap.clientWidth || 400;
@@ -174,10 +121,9 @@ export default function AdhiFaceStage({ revealed = true }) {
         }
       }
 
-      // Store natural non-inverted cutout face for 1.5s torn-paper shard assembly
+      // Store natural non-inverted cutout face
       offCtx.putImageData(imgFrame, 0, 0);
       cutoutCanvas = off;
-      shards = buildShards(width, height, off);
       bgSettled = false; // Force redraw after resize / fullscreen toggle
 
       const nextParticles = [];
@@ -271,22 +217,11 @@ export default function AdhiFaceStage({ revealed = true }) {
 
           if (tGlobal < 1) {
             bgSettled = false;
-            bgCtx.clearRect(0, 0, width, height);
-            for (let i = 0; i < shards.length; i++) {
-              const s = shards[i];
-              const localT = Math.min(1, Math.max(0, (tGlobal - s.delay) / (1 - s.delay)));
-              const eased = 1 - Math.pow(1 - localT, 3);
-              const inv = 1 - eased;
-
-              bgCtx.save();
-              bgCtx.translate(s.cx + s.sx * inv, s.cy + s.sy * inv);
-              bgCtx.rotate(s.rot * inv);
-              bgCtx.translate(-s.cx, -s.cy);
-              bgCtx.globalAlpha = 0.5 * Math.min(1, eased * 1.45);
-              bgCtx.drawImage(s.shardCanvas, 0, 0, width, height);
-              bgCtx.restore();
-            }
             const dotEased = 1 - Math.pow(1 - tGlobal, 3);
+            bgCtx.clearRect(0, 0, width, height);
+            bgCtx.globalAlpha = 0.5 * dotEased;
+            bgCtx.drawImage(cutoutCanvas, 0, 0, width, height);
+            bgCtx.globalAlpha = 1;
             assembleInv = 1 - dotEased;
             particleAlpha = Math.min(1, tGlobal * 1.35);
           } else if (!bgSettled) {
